@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -6,6 +6,7 @@ import {
   LayoutChangeEvent,
   Platform,
   ScrollView,
+  type ScrollViewInstance,
   TouchableOpacity as RNTouchableOpacity,
   View,
 } from "react-native";
@@ -105,7 +106,7 @@ function getEventDateLabel(
 }
 
 function scrollToAudienceSection(
-  scrollViewRef: React.RefObject<ScrollView | null>,
+  scrollViewRef: React.RefObject<ScrollViewInstance | null>,
   audienceSectionY: number,
 ) {
   setTimeout(() => {
@@ -144,10 +145,11 @@ function buildSingleEventWindow(dateKey: string, time: string) {
 }
 
 export default function CreateEventScreen({ route }: CreateEventScreenProps) {
+  const colors = useColors();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile, sessionRevision } = useAuthStore();
-  const scrollViewRef = useRef<ScrollView | null>(null);
+  const scrollViewRef = useRef<ScrollViewInstance | null>(null);
   const audienceSectionYRef = useRef(0);
   const params = route.params || {};
   const isEdit = params.mode === "edit";

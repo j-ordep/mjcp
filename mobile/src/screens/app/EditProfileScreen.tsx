@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { useRef, useState } from "react";
@@ -24,6 +24,7 @@ import {
 } from "../../utils/profileAvatar";
 
 export default function EditProfileScreen({ navigation }) {
+  const colors = useColors();
   const { profile, session, setProfile } = useAuthStore();
 
   function applyPhoneMask(raw: string) {

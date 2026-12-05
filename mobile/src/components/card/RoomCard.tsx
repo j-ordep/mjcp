@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Card } from "../ui/card";
 import { Clock } from "lucide-react-native";
@@ -29,6 +29,7 @@ export default function RoomCard({
   isCancellingReservationId = null,
   currentUserId = null,
 }: RoomCardProps) {
+  const colors = useColors();
   const agendaItems = buildRoomAgendaDisplayItems(agenda);
   const agendaItemById = new Map(agenda.map((item) => [item.id, item]));
   const hasReservations = agenda.length > 0;

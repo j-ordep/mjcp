@@ -1,7 +1,7 @@
 import { Text } from "../ui/text";
 import { ChevronLeft } from "lucide-react-native"
 import { TouchableOpacity, View } from "react-native"
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 
 
 interface HeaderSecondaryProps {
@@ -12,6 +12,7 @@ interface HeaderSecondaryProps {
 }
 
 export default function HeaderSecondary(props: HeaderSecondaryProps) {
+  const colors = useColors();
   return (
     <View className="flex-row items-center gap-2 bg-card px-5 pt-3 pb-3">
       <TouchableOpacity onPress={props.onBack} accessibilityRole="button" accessibilityLabel="Voltar" style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>

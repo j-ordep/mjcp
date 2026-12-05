@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { Calendar as CalendarIcon } from "lucide-react-native";
@@ -35,6 +35,7 @@ function pluralize(count: number, singular: string, plural: string) {
 }
 
 export default function RoomsScreen() {
+  const colors = useColors();
   const { session, sessionRevision } = useAuthStore();
   const initialDate = formatLocalDateKey(getNow());
   const [selectedDateISO, setSelectedDateISO] = useState(initialDate);

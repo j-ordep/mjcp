@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import {
   useFocusEffect,
@@ -35,6 +35,7 @@ type EditScheduleRoute = {
 };
 
 export default function EditScheduleScreen() {
+  const colors = useColors();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<EditScheduleRoute>();

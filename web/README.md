@@ -11,5 +11,5 @@ npm run dev
 ```
 
 Dependências e comandos em `package.json`.
-Regras do produto em [REGRAS_DE_NEGOCIO](../backend-node/docs/REGRAS_DE_NEGOCIO.md).
-Pendências em [TASK do backend](../backend-node/docs/TASK.md) e [TASKS do mobile](../mobile/docs/TASKS.md).
+Regras do produto em [REGRAS_DE_NEGOCIO](../api/docs/REGRAS_DE_NEGOCIO.md).
+Pendências em [TASK do backend](../api/docs/TASK.md) e [TASKS do mobile](../mobile/docs/TASKS.md).

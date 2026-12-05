@@ -12,7 +12,7 @@ import { SelectField } from "../../components/ui/select-field";
 import { Text } from "../../components/ui/text";
 import { getManageableMinistries } from "../../services/ministryService";
 import { useAuthStore } from "../../stores/useAuthStore";
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import type { Ministry } from "../../types/models";
 import type { RootStackParamList } from "../../types/navigation";
 import { getChurchDate, getMonthDays } from "../../utils/monthlySchedule";
@@ -28,6 +28,7 @@ LocaleConfig.locales["pt-BR"] = {
 LocaleConfig.defaultLocale = "pt-BR";
 
 export default function CreateScheduleScreen() {
+  const colors = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile, session, sessionRevision } = useAuthStore();
   const isAdmin = profile?.role === "admin";
@@ -134,7 +135,7 @@ export default function CreateScheduleScreen() {
                 <View className="gap-3 rounded-xl border border-border bg-card p-4">
                   <Text className="text-lg font-semibold text-foreground">2. Dias do mês</Text>
                   <Text className="text-sm text-muted-foreground">Marque as datas ou selecione um dia da semana para agilizar. Toque novamente para remover uma exceção.</Text>
-                  <Calendar current={`${month}-01`} minDate={today} hideExtraDays disableAllTouchEventsForDisabledDays
+                  <Calendar key={colors.background} current={`${month}-01`} minDate={today} hideExtraDays disableAllTouchEventsForDisabledDays
                     disableArrowLeft={month === today.slice(0, 7)}
                     markedDates={markedDates}
                     onMonthChange={({ dateString }) => {
@@ -153,7 +154,7 @@ export default function CreateScheduleScreen() {
                         return next;
                       });
                     }}
-                    theme={{ calendarBackground: colors.surface, dayTextColor: colors.foreground, monthTextColor: colors.foreground, arrowColor: colors.primary, todayTextColor: colors.primary }} />
+                    theme={{ calendarBackground: colors.surface, dayTextColor: colors.foreground, textDisabledColor: colors.mutedForeground, textSectionTitleColor: colors.mutedForeground, monthTextColor: colors.foreground, arrowColor: colors.primary, todayTextColor: colors.primary }} />
                   <View className="flex-row flex-wrap gap-1">
                     {weekdays.map((label, weekday) => {
                       const candidates = days.filter((day) => day.weekday === weekday && day.date >= today);

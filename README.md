@@ -24,5 +24,5 @@ Modelos reutilizáveis de agenda e equipe, além de visualizações diária, sem
 ## Documentação
 
 - [Aplicativo mobile](mobile/README.md): execução e manutenção do aplicativo.
-- [API](backend-node/README.md): desenvolvimento e execução do servidor.
-- [Regras do produto](backend-node/docs/REGRAS_DE_NEGOCIO.md): comportamento dos fluxos.
+- [API](api/README.md): desenvolvimento e execução do servidor.
+- [Regras do produto](api/docs/REGRAS_DE_NEGOCIO.md): comportamento dos fluxos.

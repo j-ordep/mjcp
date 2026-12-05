@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { useEffect, useState } from "react";
 import { Alert, Linking, ScrollView, View } from "react-native";
@@ -25,6 +25,7 @@ const CATEGORY_LABELS: Record<SongCategory, string> = {
 };
 
 function SongStat({ label, value }: { label: string; value: string }) {
+  const colors = useColors();
   return (
     <Card className="min-w-[110px] rounded-[18px] p-3.5">
       <Text style={{ color: colors.mutedForeground, fontSize: 12, marginBottom: 4 }}>{label}</Text>
@@ -37,6 +38,7 @@ export default function MusicDetailsScreen({
   navigation,
   route,
 }: MusicDetailsScreenProps) {
+  const colors = useColors();
   const { songId } = route.params;
   const [song, setSong] = useState<Song | null>(null);
   const [isLoading, setIsLoading] = useState(true);

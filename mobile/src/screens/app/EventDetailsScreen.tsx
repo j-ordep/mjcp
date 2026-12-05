@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { useFocusEffect } from "@react-navigation/native";
 import { Edit } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
@@ -19,6 +19,7 @@ export default function EventDetailsScreen({
   route,
   navigation,
 }: EventDetailsScreenProps) {
+  const colors = useColors();
   const [event, setEvent] = useState(route.params.event);
   const { profile } = useAuthStore();
 

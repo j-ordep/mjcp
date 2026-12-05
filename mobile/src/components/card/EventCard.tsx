@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { ChevronRight, Clock, MapPin } from "lucide-react-native";
 import { View } from "react-native";
@@ -67,6 +67,7 @@ function formatTimeRange(startAt?: string, endAt?: string | null) {
 }
 
 export default function EventCard(props: EventCardProps) {
+  const colors = useColors();
   const category = getEventCategoryOption(props.category);
   const datePlate = buildDatePlate(props.startAt);
   const timeRange = formatTimeRange(props.startAt, props.endAt);

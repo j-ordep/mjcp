@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -27,6 +27,7 @@ export default function NotificationsModal({
   visible,
   onDismiss,
 }: NotificationsModalProps) {
+  const colors = useColors();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [isMarkingAllAsRead, setIsMarkingAllAsRead] = useState(false);

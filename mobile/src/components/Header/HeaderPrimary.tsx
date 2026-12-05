@@ -3,7 +3,7 @@ import { TouchableOpacity, View } from "react-native";
 import { Avatar, IconButton } from "react-native-paper";
 import { Bell } from "lucide-react-native";
 import { getProfileInitials } from "../../utils/profileAvatar";
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 
 interface HeaderPrimaryProps {
   title: string;
@@ -16,6 +16,7 @@ interface HeaderPrimaryProps {
 }
 
 export default function HeaderPrimary(props: HeaderPrimaryProps) {
+  const colors = useColors();
   const unreadCount = props.notificationUnreadCount ?? 0;
   const unreadBadgeLabel = unreadCount > 9 ? "9+" : String(unreadCount);
 

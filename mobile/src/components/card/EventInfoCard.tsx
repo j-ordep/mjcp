@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Separator } from "../ui/separator";
 import { Text } from "../ui/text";
 import { Card } from "../ui/card";
@@ -67,6 +67,7 @@ export default function EventInfoCard({
   location,
   description,
 }: EventInfoCardProps) {
+  const colors = useColors();
   const categoryOption = getEventCategoryOption(category);
   const date = buildDateParts(startAt);
   const timeRange = formatTimeRange(startAt, endAt);

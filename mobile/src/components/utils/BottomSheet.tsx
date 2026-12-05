@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Dimensions, PanResponder, Pressable, View } from 'react-native';
 
@@ -11,6 +11,7 @@ type BottomSheetProps = {
 };
 
 export default function BottomSheet({ isOpen, onClose, height, children, backdropOpacity = 0.3 }: BottomSheetProps) {
+  const colors = useColors();
   const screenH = Dimensions.get('window').height;
   const sheetH = Math.min(height ?? Math.round(screenH * 0.4), screenH * 0.9);
 

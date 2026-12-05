@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { CalendarDays } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { Text } from "../ui/text";
@@ -43,6 +43,7 @@ export default function ScheduleContextSection({
   onSubmit,
   formatDateTime,
 }: ScheduleContextSectionProps) {
+  const colors = useColors();
   return (
     <View
       style={{

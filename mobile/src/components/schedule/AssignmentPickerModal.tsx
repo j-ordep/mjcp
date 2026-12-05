@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Input } from "../ui/input";
 import { X } from "lucide-react-native";
@@ -59,6 +59,7 @@ export default function AssignmentPickerModal({
   onChanged,
   canManage,
 }: AssignmentPickerModalProps) {
+  const colors = useColors();
   const { sessionRevision } = useAuthStore();
   const [members, setMembers] = useState<MinistryMemberOption[]>([]);
   const [roles, setRoles] = useState<MinistryRoleOption[]>([]);

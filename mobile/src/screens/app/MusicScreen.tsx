@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Badge } from "../../components/ui/badge";
 import { SelectField } from "../../components/ui/select-field";
 import { Text } from "../../components/ui/text";
@@ -42,6 +42,7 @@ function SongMeta({ song }: { song: Song }) {
 }
 
 export default function MusicScreen() {
+  const colors = useColors();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("todas");

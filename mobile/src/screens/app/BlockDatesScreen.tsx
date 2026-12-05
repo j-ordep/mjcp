@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -17,6 +17,7 @@ import {
 import { useAuthStore } from "../../stores/useAuthStore";
 
 export default function BlockDatesScreen() {
+  const colors = useColors();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { session } = useAuthStore();
@@ -86,12 +87,12 @@ export default function BlockDatesScreen() {
       Object.keys(selectedDates).reduce<Record<string, any>>((acc, key) => {
         acc[key] = {
           selected: true,
-          selectedColor: savedDates[key] ? colors.primary : colors.secondaryForeground,
-          selectedTextColor: colors.primaryForeground,
+          selectedColor: savedDates[key] ? colors.primary : colors.secondary,
+          selectedTextColor: savedDates[key] ? colors.primaryForeground : colors.secondaryForeground,
         };
         return acc;
       }, {}),
-    [savedDates, selectedDates],
+    [savedDates, selectedDates, colors],
   );
 
   function onDayPress(day: { dateString: string }) {
@@ -169,11 +170,13 @@ export default function BlockDatesScreen() {
             ) : (
               <>
                 <Calendar
+                  key={colors.background}
                   markedDates={markedDates}
                   onDayPress={onDayPress}
                   theme={{
                     calendarBackground: colors.surface,
                     dayTextColor: colors.foreground,
+                    textDisabledColor: colors.mutedForeground,
                     todayTextColor: colors.primary,
                     textSectionTitleColor: colors.mutedForeground,
                     monthTextColor: colors.foreground,

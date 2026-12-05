@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { useEffect, useState } from "react";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -27,6 +27,7 @@ import {
 } from "../../utils/profileAvatar";
 
 export default function ProfileScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "Profile">) {
+  const colors = useColors();
   const [showMenu, setShowMenu] = useState(false);
   const { profile } = useAuthStore();
   const { userMinistries, isLoadingMinistries, fetchUserMinistries } =

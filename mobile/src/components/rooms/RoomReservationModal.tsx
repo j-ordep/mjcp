@@ -1,8 +1,8 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Input } from "../ui/input";
 import { Calendar as CalendarIcon, Clock, X } from "lucide-react-native";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type Ref, useEffect, useMemo, useRef, useState } from "react";
 import type { TriggerRef } from "@rn-primitives/select";
 import {
   Keyboard,
@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
+  type ViewInstance,
 } from "react-native";
 import { SelectField } from "../ui/select-field";
 import { PortalHost, useModalPortalRoot } from "@rn-primitives/portal";
@@ -51,7 +52,10 @@ export default function RoomReservationModal({
   onClose,
   onSubmit,
 }: RoomReservationModalProps) {
+  const colors = useColors();
   const modalPortal = useModalPortalRoot();
+  // The portal types its ref as View instead of the native instance.
+  const modalPortalRef = modalPortal.ref as unknown as Ref<ViewInstance>;
   const categoryTriggerRef = useRef<TriggerRef>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
@@ -100,7 +104,7 @@ export default function RoomReservationModal({
         >
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View
-              ref={modalPortal.ref}
+              ref={modalPortalRef}
               onLayout={modalPortal.onLayout}
               style={[modalPortal.style, {
                 flex: 1,

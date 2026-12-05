@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { ArrowDown, ArrowUp, X } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
@@ -28,6 +28,7 @@ export default function SetlistEditor({
   onRemoveSong,
   onSave,
 }: Props) {
+  const colors = useColors();
   return (
     <View
       style={{
