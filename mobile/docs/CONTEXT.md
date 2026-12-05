@@ -2,15 +2,24 @@
 
 Aplicativo interno para organizar escalas, equipe, salas e músicas de uma igreja.
 As regras do produto ficam em [REGRAS_DE_NEGOCIO](../../api/docs/REGRAS_DE_NEGOCIO.md).
-Este arquivo distingue o código do cliente da estrutura remota durante a migração.
+Este arquivo descreve o código do cliente e a estrutura remota que ele usa.
 
 ## Confirmado no código
 
-O cliente ainda usa o SDK Supabase para autenticação e acesso direto aos dados.
+O cliente usa o SDK Supabase para autenticação e acesso direto aos dados.
+A integração com a API Fastify está adiada.
 A navegação aguarda a restauração da sessão no Expo Go e na web. Sem sessão válida,
 mostra o login em desenvolvimento e produção; após entrar, abre em Escalas. Sair retorna ao login.
 O login usa componentes locais de `src/components/ui`; no navegador, o formulário não
 intercepta os cliques para executar `Keyboard.dismiss`.
+
+O iOS usa a barra de abas do sistema com símbolos SF. Android e web usam a barra do
+React Navigation renderizada em JavaScript. As três plataformas abrem em Escalas,
+compartilham Salas e Músicas e mostram Equipe apenas para admin ou líder com vínculo
+confirmado. Perfil e notificações ficam no cabeçalho.
+
+A interface usa preto, branco e cinza nos dois temas e segue a preferência visual
+do sistema. A tipografia usa a fonte padrão da plataforma.
 
 Em Escalas, o botão de criação aparece para admin ou para quem lidera algum ministério,
 conforme os vínculos do usuário da sessão. A criação agora abre uma prévia mensal local:
@@ -54,9 +63,9 @@ intervalo de horário. As regras completas ficam na referência de negócio, sem
 A API ainda cria somente o rascunho mensal vazio; autenticação por token, persistência das
 ocorrências, publicação e consultas continuam pendentes no backend.
 
-A adaptação das telas e services para HTTP fica em [TASKS](TASKS.md). Ela ainda não foi
-implementada. A prévia mensal serve para avaliar a interação sem depender dessa adaptação.
-Não recriar os fluxos antigos em RPCs/triggers para compensar essa lacuna.
+Enquanto o mobile permanece no Supabase, evoluir os services e as permissões sobre o schema
+atual, por fluxo. A prévia mensal funciona com estado local. As tarefas de integração futura
+com a API continuam em [TASKS](TASKS.md).
 Tipos e testes locais não comprovam integração nem interação nativa após a troca de schema.
 
 - [TASK do backend](../../api/docs/TASK.md): banco, API e definições.

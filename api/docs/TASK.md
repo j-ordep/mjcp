@@ -16,8 +16,8 @@ exportadas do schema da API; contas e catálogos foram mantidos, e os planos ini
 Eventos, escalas e trocas antigos de teste foram descartados com autorização do usuário.
 As regras de negócio serão executadas na API TypeScript, usando o repository para consultas
 e transações. Não criar funções/triggers de negócio de escalas no SQL.
-O acesso direto do cliente às novas tabelas está fechado; somente o próprio perfil continua
-legível pelo SDK para manter o login. A integração HTTP do mobile ainda está pendente.
+O mobile permanece no Supabase por enquanto. O SDK lê o próprio perfil e os próprios vínculos,
+além dos ministérios visíveis ao usuário conforme seu papel. A integração HTTP está adiada.
 
 Fluxo em foco — o líder prepara uma escala mensal em rascunho, salva e consegue continuar seu preenchimento depois. As microentregas acompanham uma ação completa pela API.
 
@@ -99,6 +99,8 @@ e `ministries.repository.ts`, antes de evoluir a autenticação e a integração
 - [ ] Hospedagem do servidor e do banco.
 
 ## Migração do Supabase
+
+Etapa futura. O Supabase continua atendendo o mobile nesta fase.
 
 - [ ] Inventariar dados, policies, RPCs, triggers, duplicidades e constraints pendentes de validação.
 - [ ] Mapear perfis, vínculos, funções e permissões, preservando identificadores e histórico quando possível.

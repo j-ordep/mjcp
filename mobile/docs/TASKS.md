@@ -1,12 +1,12 @@
 # Próximos passos
 
-Revisado em 2026-11-16. Este é o backlog do mobile.
+Revisado em 2026-12-05. Este é o backlog do mobile.
 Comportamento atual em [CONTEXT](CONTEXT.md); execução e banco atual no [README](../README.md).
 
 O Supabase recebeu o schema da API, sem os contratos antigos de eventos/escalas/RPCs.
 O login, a leitura dos próprios vínculos/ministérios e a prévia mensal local estão disponíveis;
-os demais fluxos dependem da adaptação descrita na seção de integração. As refatorações
-do cliente antigo abaixo não corrigem essa incompatibilidade.
+os demais fluxos precisam ser adaptados ao schema e às permissões atuais.
+O Supabase continua sendo o backend do mobile e a integração HTTP fica para depois.
 
 ## Ajustes de navegação e filtros
 
@@ -29,12 +29,6 @@ Ideias posteriores: reaproveitar o mês anterior e importar CSV com revisão dos
 
 ### Outros ajustes
 
-- [ ] Usar barra inferior de abas nativa do iOS em `src/components/TabNavigator.tsx`.
-  Conferir a opção compatível com as versões atuais de Expo/React Navigation antes de escolher
-  a implementação; manter Android/web funcionando. Preservar Escalas como entrada, Salas,
-  Músicas, Equipe somente no escopo autorizado, Perfil/notificações e destinos do stack.
-  **Concluir:** conferir em iOS a barra nativa, troca de abas, área segura, teclado e
-  retorno às telas; validar tipos, rotas de notificações e ausência de regressão no Android.
 - [ ] Trocar a apresentação do filtro da tela inicial de Escalas por um modal centralizado,
   sem painel inferior nem animação de baixo para cima. Em
   `src/components/schedule/ScheduleMinistryFilter.tsx`, substituir `animationType="slide"`
@@ -46,11 +40,17 @@ Ideias posteriores: reaproveitar o mês anterior e importar CSV com revisão dos
 
 ## Validação pendente do mobile atual
 
-Os componentes compartilhados, a identidade verde, o layout B de Escalas e o recorte de
+Os componentes compartilhados, os temas em preto e branco, o layout B de Escalas e o recorte de
 simplificação já estão no código. As pendências abaixo são verificações; não implicam
 refazer essas implementações. Comandos e alternativa para saída de testes bloqueada
 estão no [README](../README.md).
 
+- [ ] Conferir a paleta compartilhada de `src/theme/palette.json` no Expo Go e na web.
+  Alterar a aparência do sistema com o app aberto e conferir contraste de texto, ícones,
+  calendários, barra de abas, modais e estados de erro nos dois modos. A fonte segue o sistema.
+- [ ] Conferir a abertura no Expo Go com SDK 58 e a barra nativa em `src/components/TabNavigator.tsx`.
+  No iOS, verificar troca de abas, área segura, teclado e retorno de Perfil/detalhe, incluindo
+  destinos de notificações. No Android e na web, verificar troca de abas e visibilidade de Equipe.
 - [ ] Conferir no Expo Go e no navegador a abertura do login sem sessão, restauração de sessão,
   entrada em Escalas após login e retorno ao login após logout, também em desenvolvimento.
   Tipos e testes de navegação/autenticação passaram localmente; falta validar a interação no dispositivo.
@@ -180,11 +180,11 @@ audência/sala já possuem estado próprio, e a migração retirará esse módul
 `RoomReservationModal`/`CalendarModal`; manter consulta e revisão da data juntas em
 `RoomsScreen`, sem outra extração motivada apenas pelo número de hooks.
 
-## Integração com o novo backend
+## Integração futura com a API
 
 Banco, API e migração dos dados ficam no [TASK do backend](../../api/docs/TASK.md).
 As [regras de negócio](../../api/docs/REGRAS_DE_NEGOCIO.md) são a referência única do produto.
-O foco atual é a API; implementar estes fluxos no cliente depois de validar seus contratos no backend.
+Esta etapa está adiada. Retomar a integração quando a API estiver pronta para assumir os fluxos.
 
 - [ ] Adaptar os services para HTTP por fluxo, preservando sessão, logout, tratamento de erros,
   falhas de SecureStore, descarte de respostas atrasadas e invalidação dos caches.

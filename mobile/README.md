@@ -6,7 +6,7 @@ Regras do produto e trabalho da API ficam na [documentação do backend](../api/
 
 ## Executar
 
-Use Node.js 22 e npm. Na pasta `mobile`:
+Use Node.js 22.13 ou posterior na série 22 e npm. Na pasta `mobile`:
 
 ```sh
 npm ci
@@ -19,15 +19,14 @@ EXPO_PUBLIC_SUPABASE_URL=https://******.supabase.co
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=******
 ```
 
-O login continua usando Supabase. O banco remoto recebeu o schema da API, com planos mensais
-e ocorrências por data, sem eventos. As demais telas e services antigos ainda dependem dos contratos
-anteriores e precisam ser adaptados para HTTP; não estão integrados ao banco novo.
+O mobile continua no Supabase para login e acesso a dados. O banco remoto segue o schema
+da API, com planos mensais e ocorrências por data. A integração HTTP com o Fastify fica para
+depois. As telas que consultam os contratos antigos ainda precisam ser adaptadas.
 A view de compatibilidade `profiles` mantém a leitura do próprio perfil para o login.
 Para a prévia mensal, o cliente também pode ler os próprios vínculos e ministérios;
 admin consulta todos os ministérios. Não há permissão de escrita, gravação de planos
-ou publicação. Os demais dados estão protegidos contra acesso direto do cliente;
-as regras serão executadas no Fastify. O estado e os limites dessa transição ficam
-em [CONTEXT](docs/CONTEXT.md).
+ou publicação. Os demais dados estão protegidos contra acesso direto do cliente.
+O comportamento e os limites atuais ficam em [CONTEXT](docs/CONTEXT.md).
 Credenciais administrativas e do banco ficam fora do aplicativo e do repositório.
 
 ```sh
@@ -46,7 +45,8 @@ marcar datas ou dias da semana e abrir a prévia de ocorrências com horário op
 Essa prévia permanece apenas na tela e é descartada ao sair. A listagem e a edição
 antigas continuam pendentes de adaptação; a prévia não depende delas nem da API.
 
-No Expo Go, confira compatibilidade e a rede do celular/computador.
+Use uma versão do Expo Go compatível com o SDK 58. Após atualizar o SDK, encerre
+o servidor anterior, inicie novamente e escaneie o novo QR Code.
 Tente `npx expo start --go --clear`. Para conectar por túnel com Bun instalado:
 
 ```sh
@@ -66,11 +66,12 @@ Use `Text`, `Input`, `Textarea`, `SelectField`, `Button`, `Checkbox`, `Switch` e
 Buscas usam placeholder e ícone em `left`, sem outra caixa externa. Refs e callbacks nativos
 continuam disponíveis.
 
-Tokens visuais ficam em `global.css` e `tailwind.config.js`, mantendo NativeWind 4.
-`src/theme/colors.ts` fornece a mesma paleta para estilos nativos, ícones, Paper e navegação.
+O app segue a aparência clara ou escura do sistema e usa a fonte padrão da plataforma.
+As paletas em preto, branco e cinza ficam em `src/theme/palette.json`. Os estilos nativos, ícones,
+Paper e navegação usam essa fonte, e `tailwind.config.js` gera os mesmos tokens para NativeWind 4.
 Use tokens semânticos (`bg-background`, `bg-card`, `text-foreground`, `bg-primary`,
-`text-muted-foreground`, `border-border`) em vez de cores por tela. A identidade é verde floresta,
-com cartões brancos e fundo claro; erros, avisos e confirmações mantêm suas cores próprias.
+`text-muted-foreground`, `border-border`) em vez de cores por tela.
+Erros, avisos e confirmações usam texto e ícones para comunicar o estado.
 `Card` padroniza superfícies e `Badge` apresenta metadados/situações. Reutilize-os quando houver
 esse papel visual, mantendo ações e estado no componente do fluxo. `DefaultButton` mantém a
 API existente sobre `Button`; ambos permitem rótulos em múltiplas linhas e altura mínima de toque.
@@ -122,9 +123,9 @@ Revise a lista antes de `supabase db push`. `--dry-run` lista o que seria aplica
 conforme a [referência do CLI](https://supabase.com/docs/reference/cli/supabase-db-push).
 Não use reset remoto nem reparo de histórico automaticamente. Preserve migrations já aplicadas.
 
-`npm test` não executa operações no banco. As regras de escalas e sua autorização devem
-ser verificadas nos testes da API, com dados fictícios, após implementar cada operação.
-O acesso direto do cliente ao domínio novo permanece fechado durante essa integração.
+`npm test` não executa operações no banco. Ao adaptar um fluxo para o Supabase atual,
+verifique com dados fictícios as permissões por papel e vínculo, além das regras de gravação.
+O acesso direto pelo SDK atualmente se limita ao próprio perfil, vínculos e ministérios autorizados.
 
 Para conferir histórico e integridade sem exportar dados pessoais:
 
