@@ -4,20 +4,23 @@ Revisado em 2026-12-05. Este é o backlog do mobile.
 Comportamento atual em [CONTEXT](CONTEXT.md); execução e banco atual no [README](../README.md).
 
 O Supabase recebeu o schema da API, sem os contratos antigos de eventos/escalas/RPCs.
-Login, vínculos/ministérios, prévia mensal local, reservas e catálogo de músicas estão no código.
-Reservas e catálogo receberam permissões e testes remotos com dados fictícios e rollback;
-escalas, equipe, confirmação/trocas, indisponibilidade e repertório ainda precisam de adaptação.
+Login, vínculos/ministérios, escalas manuais, reservas e catálogo de músicas estão no código.
+Escalas, reservas e catálogo receberam testes remotos com dados fictícios e rollback;
+gestão de equipe/funções, perfil e repertório ainda precisam de adaptação.
 O Supabase continua sendo o backend do mobile e a integração HTTP fica para depois.
 
 ## Fluxos completos com o Supabase — implementação autorizada
 
-- [ ] Escalas: substituir consultas legadas por planos mensais e ocorrências; salvar rascunho
-  privado, montar equipe com capabilities, publicar atomicamente e consultar participação.
-  Verificar concorrência, conflito diário, histórico, confirmações, trocas e notificações.
+- [ ] Escalas: executar em conexões paralelas os cenários de publicação, edição e aceite
+  concorrentes e mudança do dia após espera pela trava. A operação usa trava compartilhada
+  e revisão otimista; os testes atuais cobrem regras e rejeições sequenciais, sem simular
+  sessões simultâneas reais. Conferir no celular e no Expo Web rascunho/reabertura, equipe,
+  publicação, histórico, confirmação, trocas e chegada/abertura de notificações.
 - [ ] Repertório: adaptar ao vínculo por ocorrência, com ordem, cantor e tom da execução;
   preservar preferências e histórico e conferir autorização por ministério.
 - [ ] Importações: adicionar seleção de arquivo e revisão editável antes de persistir.
-  PDF da escala aguarda o modelo do usuário para mapear colunas/dados sem adivinhação;
+  Importação foi adiada pelo usuário: poderá ser PDF, Excel, Google Sheets ou outra fonte;
+  aguarda modelo para mapear colunas/dados sem adivinhação;
   avaliar extração de texto de TXT/DOCX para cadastro de música sem executar conteúdo.
 - [ ] Revisão final: verificar políticas e operações reais com usuários fictícios e rollback,
   testes relevantes, tipos, bundles e análise de segurança; registrar separadamente o que
@@ -25,29 +28,23 @@ O Supabase continua sendo o backend do mobile e a integração HTTP fica para de
 - [ ] Confirmar reservas por dois pedidos realmente paralelos, além dos testes já executados
   de exclusão, intervalos consecutivos e reativação em transação única. Não persistir fixtures
   fora de transação sem garantir sua remoção.
+- [ ] Resolver os avisos gerais de segurança já existentes no Supabase: mover `btree_gist`
+  de `public` para schema de extensões e avaliar habilitação da proteção de senhas vazadas
+  no Auth. Referências: [extensões](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public)
+  e [proteção de senhas](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+  A revisão das escalas não equivale a uma certificação de produção de todo o projeto.
 
 ## Ajustes de navegação e filtros
 
-### Avaliar a prévia mensal antes de ampliar o fluxo
+### Evoluções posteriores
 
-A primeira versão usa ministérios reais e estado local na criação, sem API ou gravação.
-Comportamento em [CONTEXT](CONTEXT.md). Tipos, testes da tela e escopos de leitura do banco
-foram conferidos; a interação autenticada no navegador e no dispositivo segue pendente.
-
-- [ ] Conferir `CreateScheduleScreen.tsx` na web e no Expo Go, após login: botão somente
-  para admin/líder, ministério único fixo, múltiplos ministérios, mês e atalhos semanais,
-  exceções, horários opcionais, remoção e aviso de descarte. Conceito: validar uma interação
-  antes de persistir seu fluxo. Concluir sem criar planos ou avisos no banco.
-- [ ] Definir a próxima pequena entrega para montar equipe por ocorrência e copiar a
-  seleção para outros dias. Reaproveitar integrantes e funções reais sem reativar os RPCs
-  legados. Conceito: reduzir repetição e revisar exceções. Concluir a definição de como
-  pessoa/função são escolhidas e de como substituir uma equipe já preenchida antes de codificar.
-
-Ideias posteriores: reaproveitar o mês anterior e importar CSV com revisão dos dados.
+Reaproveitar o mês anterior e importar arquivos com revisão dos dados permanecem adiados.
 
 ### Outros ajustes
 
-- [ ] Trocar a apresentação do filtro da tela inicial de Escalas por um modal centralizado,
+- [ ] Reavaliar a necessidade do antigo filtro por modal após validar a nova aba mensal.
+  O recorte abaixo pertence à tela legada, que não é mais a entrada da aba:
+  trocar a apresentação do filtro da tela inicial de Escalas por um modal centralizado,
   sem painel inferior nem animação de baixo para cima. Em
   `src/components/schedule/ScheduleMinistryFilter.tsx`, substituir `animationType="slide"`
   e alinhamento inferior por apresentação central com fade. Manter seleção atual,

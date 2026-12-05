@@ -23,9 +23,11 @@ O mobile continua no Supabase para login e acesso a dados. O banco remoto segue 
 da API, com planos mensais e ocorrências por data. A integração HTTP com o Fastify fica para
 depois. As telas que consultam os contratos antigos ainda precisam ser adaptadas.
 A view de compatibilidade `profiles` mantém a leitura do próprio perfil para o login.
-Para a prévia mensal, o cliente também pode ler os próprios vínculos e ministérios;
-admin consulta todos os ministérios. Não há permissão de escrita, gravação de planos
-ou publicação. Os demais dados estão protegidos contra acesso direto do cliente.
+O cliente consulta os próprios vínculos/ministérios e usa RPCs transacionais para salvar
+rascunhos, publicar escalas e operar confirmações/trocas. Admin consulta todos os ministérios;
+líder gerencia somente os próprios. Rascunhos são privados do autor. Escritas diretas nas
+tabelas de escalas não são concedidas ao cliente. Reservas, catálogo e indisponibilidades
+usam permissões específicas, e notificações são restritas ao destinatário.
 O comportamento e os limites atuais ficam em [CONTEXT](docs/CONTEXT.md).
 Credenciais administrativas e do banco ficam fora do aplicativo e do repositório.
 
@@ -100,6 +102,13 @@ login e troca de conta, Minhas/Gerenciadas, criação/montagem/confirmação, tr
 notificações, indisponibilidade, repertório, reservas, Equipe e Perfil/logout. Repita os fluxos
 com rede lenta, erro e retorno à tela; confira teclado, cabeçalhos e modais.
 Os testes de repertório ainda cobrem o código antigo por evento; não comprovam integração com o schema mensal.
+
+O fluxo manual mensal usa `monthlyScheduleService.ts` e as telas `Monthly*`. Na aba Escalas,
+“Criar escala mensal” permite selecionar dias e salvar o rascunho; “Gerenciar e rascunhos”
+permite reabri-lo. Monte/copie equipes, salve e publique o mês. Integrantes confirmam pelo
+plano ou solicitam uma troca, assumida por outro integrante elegível em “Pedidos de troca”.
+Edições concorrentes desatualizadas são recusadas; descarte/recarregue antes de tentar novamente.
+Importação foi adiada e não está limitada a PDF: poderá usar Excel, Google Sheets ou outra fonte.
 Falhas parciais de edição de integrante/capabilities exigem conferir o estado relido antes de repetir.
 
 Os testes Node usam mocks e dados fictícios. Também confira os fluxos afetados no celular
@@ -133,6 +142,13 @@ habilita RLS e permissões por coluna nesses dois fluxos sem restaurar os evento
 dentro de uma transação revertida. Execute-o como dono do banco em ambiente de desenvolvimento;
 ele precisa criar temporariamente usuários do Auth para exercitar as políticas autenticadas.
 Os demais fluxos ainda precisam de adaptação; detalhes no [CONTEXT](docs/CONTEXT.md).
+
+As migrations `20261205163142_enable_monthly_schedule_workflows` e
+`20261205163449_enable_schedule_notifications_realtime` foram aplicadas em 2026-12-05.
+`supabase/tests/monthly_schedules.sql` verifica rascunhos, publicação, conflitos, histórico,
+confirmações, trocas, avisos e proteção contra sobrescrita de edição antiga. Foi executado
+em PostgreSQL local descartável e no Supabase, com dados fictícios e rollback.
+O teste ainda não cobre conexões realmente simultâneas nem a virada do dia durante uma espera.
 
 Para conferir histórico e integridade sem exportar dados pessoais:
 

@@ -22,13 +22,24 @@ A interface usa preto, branco e cinza nos dois temas e segue a preferência visu
 do sistema. A tipografia usa Arial no iOS e no Expo Web e sans-serif no Android.
 
 Em Escalas, o botão de criação aparece para admin ou para quem lidera algum ministério,
-conforme os vínculos do usuário da sessão. A criação agora abre uma prévia mensal local:
+conforme os vínculos do usuário da sessão. A criação abre uma prévia mensal:
 admin escolhe qualquer ministério; líder escolhe entre os que lidera. Uma única opção
 fica selecionada e fixa. O calendário permite marcar dias e usar atalhos por dia da semana;
 a prévia mostra uma ocorrência por data, em ordem, com horário informativo opcional.
 Datas anteriores a hoje, no fuso da igreja, ficam desabilitadas. Trocar mês ou ministério
-limpa a seleção. Não há gravação, publicação, montagem de equipe nem conexão à API;
-o conteúdo da prévia é descartado ao sair da tela.
+limpa a seleção. Salvar cria um rascunho privado e abre a montagem da equipe por ocorrência.
+O autor pode reabrir, editar, remover datas do rascunho e copiar equipes entre dias.
+As opções respeitam funções habilitadas e conflitos por data; indisponibilidades geram avisos.
+A publicação é atômica e idempotente. Ocorrências publicadas podem ser adicionadas/editadas
+até o fim do seu dia na igreja. Alterações e publicações notificam os envolvidos.
+O banco compara a revisão carregada antes de gravar: um editor desatualizado não desfaz
+uma troca aceita ou outra edição. A tela preserva o rascunho e permite descartar/recarregar.
+
+A aba usa `MonthlySchedulesScreen`, com participações próprias, visão do ministério e gestão,
+além de consultas por dia, sete dias e mês sobre os mesmos registros. `MonthlyPlanScreen`
+permite confirmar participação, pedir/cancelar troca; `MonthlySwapsScreen` permite assumir
+uma participação elegível. O banco serializa as escritas e preserva a autoria das trocas.
+Notificações abrem o plano ou os pedidos correspondentes. Indisponibilidades são pessoais.
 
 Salas consulta a agenda diária, cria, edita e cancela reservas independentes de eventos.
 O formulário possui datas inicial/final explícitas e preserva os instantes ao gravar.
@@ -40,10 +51,10 @@ O catálogo de músicas permite leitura a usuários autenticados e cadastro/edi�
 ou líder. O formulário registra título, artista, tom, BPM, categoria e link HTTP(S) validado.
 Repertório, preferências de cantor e importação de arquivos ainda estão pendentes.
 
-As telas/services de escalas, equipe/funções, confirmação, trocas, indisponibilidade e
-repertório ainda esperam contratos antigos de eventos e RPCs. Precisam de adaptação ao
-schema mensal; seus testes com mocks não comprovam integração remota. Os caches e a
-invalidação por sessão devem ser preservados.
+As telas/services legados de eventos e escalas continuam no repositório para transição,
+mas a aba de Escalas usa somente o contrato mensal. Gestão de equipe/funções, perfil e
+repertório ainda possuem contratos antigos a adaptar. Seus testes com mocks não comprovam
+integração remota; preservar caches e invalidação por sessão durante a adaptação.
 
 ## Banco remoto alinhado à API
 
@@ -56,7 +67,8 @@ Em 2026-11-16 foi aplicada a migration `20261116031253_align_api_daily_schema`:
   salas, reservas e músicas foram mantidos. Eventos, escalas, trocas e avisos antigos de teste
   foram descartados com autorização do usuário; planos e ocorrências iniciam vazios.
 - O banco mantém tipos, FKs, unicidades e checks simples. Não há triggers de negócio de escalas.
-  Conflitos, publicação e bloqueio após o fim do dia serão executados na API TypeScript.
+  No cliente Supabase, as operações mensais agora ficam em funções transacionais privadas;
+  a API TypeScript terá sua implementação própria quando sua integração for retomada.
 - As tabelas novas têm RLS habilitado. A view `profiles` permite apenas ler o próprio perfil,
   mantendo o login atual; o trigger do Auth somente cria o correspondente registro em `users`.
 - A migration `20261116033652_read_monthly_preview_ministries` libera somente leitura
@@ -69,7 +81,12 @@ Em 2026-11-16 foi aplicada a migration `20261116031253_align_api_daily_schema`:
   Os testes `supabase/tests/rooms_and_music.sql` foram executados no remoto com usuários
   fictícios e rollback: acesso anônimo, escrita de terceiros, sobreposição, reativação,
   intervalos consecutivos, cancelamento, papéis do catálogo e validações.
-  Os demais dados de domínio continuam fechados ao acesso direto do cliente.
+- `20261205163142_enable_monthly_schedule_workflows` habilita as nove RPCs mensais,
+  leitura com RLS, bloqueios pessoais e notificações do destinatário. Escritas de escalas
+  passam exclusivamente pelas operações autorizadas, com trava transacional compartilhada
+  e revisão otimista. O teste `supabase/tests/monthly_schedules.sql` passou localmente em
+  PostgreSQL/WASM e no Supabase, com usuários fictícios e rollback. Corridas entre conexões
+  simultâneas e passagem da meia-noite durante espera ainda exigem teste específico.
 
 ## Transição e pendências
 
@@ -79,7 +96,8 @@ A API ainda cria somente o rascunho mensal vazio; autenticação por token, pers
 ocorrências, publicação e consultas continuam pendentes no backend.
 
 Enquanto o mobile permanece no Supabase, evoluir os services e as permissões sobre o schema
-atual, por fluxo. A prévia mensal funciona com estado local. As tarefas de integração futura
+atual, por fluxo. A escala manual já grava pelo contrato mensal. Importação foi adiada:
+poderá partir de PDF, Excel, Google Sheets ou outra fonte. As tarefas de integração futura
 com a API continuam em [TASKS](TASKS.md).
 Tipos e testes locais não comprovam integração nem interação nativa após a troca de schema.
 

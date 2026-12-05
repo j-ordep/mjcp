@@ -18,6 +18,7 @@ function mountTabs(platform: "ios" | "android" | "web", access: "member" | "lead
     },
     "react-native-screens/experimental": { SafeAreaView: "NativeSafeAreaView" },
     ScheduleScreen: { default: "ScheduleScreen" },
+    MonthlySchedulesScreen: { default: "ScheduleScreen" },
     RoomsScreen: { default: "RoomsScreen" },
     MusicScreen: { default: "MusicScreen" },
     ManageMinistryMembersScreen: { default: "ManageMinistryMembersScreen" },

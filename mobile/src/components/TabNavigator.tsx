@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView as NativeSafeAreaView } from "react-native-screens/experimental";
-import ScheduleScreen from "../screens/app/ScheduleScreen";
+import ScheduleScreen from "../screens/app/MonthlySchedulesScreen";
 import ManageMinistryMembersScreen from "../screens/app/ManageMinistryMembersScreen";
 import MusicScreen from "../screens/app/MusicScreen";
 import RoomsScreen from "../screens/app/RoomsScreen";

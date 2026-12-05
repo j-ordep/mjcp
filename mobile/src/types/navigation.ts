@@ -11,6 +11,8 @@ export type MainTabParamList = {
 };
 
 export type RootStackParamList = {
+  MonthlyPlan: { planId: string };
+  MonthlySwaps: undefined;
   SignIn: undefined;
   SignUp: undefined;
   Main: NavigatorScreenParams<MainTabParamList> | undefined;

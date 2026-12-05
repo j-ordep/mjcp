@@ -64,6 +64,13 @@ export default function NotificationsModal({
 
     onDismiss();
 
+    if (navigationTarget?.screen === "MonthlyPlan") {
+      navigation.navigate("MonthlyPlan", navigationTarget.params); return;
+    }
+    if (navigationTarget?.screen === "MonthlySwaps") {
+      navigation.navigate("MonthlySwaps"); return;
+    }
+
     if (navigationTarget?.screen === "SwapRequests") {
       navigation.navigate("SwapRequests");
       return;

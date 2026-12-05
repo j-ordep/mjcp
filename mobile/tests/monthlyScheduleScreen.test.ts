@@ -14,6 +14,7 @@ function setup(options: { role?: string; ministries?: any[]; read?: () => Promis
   const screen = mountScreen("src/screens/app/CreateScheduleScreen.tsx", {
     useAuthStore: { useAuthStore: Object.assign(() => auth, { getState: () => auth }) },
     ministryService: { getManageableMinistries: options.read ?? (async () => ({ data: options.ministries ?? [ministry], error: null })) },
+    monthlyScheduleService: { saveMonthlyDraft: async () => { writes++; return { data: { id: "example" }, error: null }; } },
     // Legacy dependencies must never be used by the new preview.
     useEventStore: { useEventStore: Object.assign(() => legacyEvents, { getState: () => legacyEvents }) },
     useScheduleStore: { useScheduleStore: () => legacySchedules },

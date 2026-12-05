@@ -16,6 +16,7 @@ import { useColors } from "../../theme/useColors";
 import type { Ministry } from "../../types/models";
 import type { RootStackParamList } from "../../types/navigation";
 import { getChurchDate, getMonthDays } from "../../utils/monthlySchedule";
+import { saveMonthlyDraft } from "../../services/monthlyScheduleService";
 
 const weekdays = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const weekdayNames = ["domingos", "segundas-feiras", "terças-feiras", "quartas-feiras", "quintas-feiras", "sextas-feiras", "sábados"];
@@ -41,6 +42,9 @@ export default function CreateScheduleScreen() {
   const [loadedRevision, setLoadedRevision] = useState<number | null>(null);
   const [occurrences, setOccurrences] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const saveLock = useRef(false);
   const requestRevision = useRef(0);
   const draftOwner = useRef({ sessionRevision, ministryId: null as string | null });
 
@@ -200,6 +204,25 @@ export default function CreateScheduleScreen() {
                       </View>
                     ))}
                     {!selectedDays.length ? <Text className="text-sm text-muted-foreground">Selecione ao menos um dia no calendário.</Text> : null}
+                    <Button disabled={saving || !selectedDays.length} onPress={() => {
+                      if (saveLock.current || !selectedMinistryId) return;
+                      if (selectedDays.some((day) => occurrences[day.date] && !/^([01]\d|2[0-3]):[0-5]\d$/.test(occurrences[day.date]))) {
+                        setSaveError("Corrija os horários antes de salvar."); return;
+                      }
+                      saveLock.current = true; setSaving(true); setSaveError(null);
+                      const saveVisit = requestRevision.current;
+                      void saveMonthlyDraft({ planId: null, ministryId: selectedMinistryId, referenceMonth: `${month}-01`,
+                        occurrences: selectedDays.map((day) => ({ date: day.date, time: occurrences[day.date] || null, title: null, notes: null, assignments: [] })),
+                      }).then((result) => {
+                        saveLock.current = false;
+                        if (useAuthStore.getState().sessionRevision !== sessionRevision) return;
+                        setSaving(false);
+                        if (requestRevision.current !== saveVisit) return;
+                        if (result.error || !result.data) setSaveError(result.error);
+                        else navigation.navigate("MonthlyPlan", { planId: result.data.id });
+                      });
+                    }}><Text>{saving ? "Salvando..." : "Salvar rascunho e montar equipe"}</Text></Button>
+                    {saveError ? <Text className="text-destructive">{saveError}</Text> : null}
                   </View>
                 ) : null}
               </>
