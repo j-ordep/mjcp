@@ -19,7 +19,7 @@ compartilham Salas e Músicas e mostram Equipe apenas para admin ou líder com v
 confirmado. Perfil e notificações ficam no cabeçalho.
 
 A interface usa preto, branco e cinza nos dois temas e segue a preferência visual
-do sistema. A tipografia usa a fonte padrão da plataforma.
+do sistema. A tipografia usa Arial no iOS e no Expo Web e sans-serif no Android.
 
 Em Escalas, o botão de criação aparece para admin ou para quem lidera algum ministério,
 conforme os vínculos do usuário da sessão. A criação agora abre uma prévia mensal local:

@@ -47,7 +47,8 @@ estão no [README](../README.md).
 
 - [ ] Conferir a paleta compartilhada de `src/theme/palette.json` no Expo Go e na web.
   Alterar a aparência do sistema com o app aberto e conferir contraste de texto, ícones,
-  calendários, barra de abas, modais e estados de erro nos dois modos. A fonte segue o sistema.
+  calendários, barra de abas, modais e estados de erro nos dois modos. Conferir Arial no iOS/Expo Web
+  e sans-serif no Android, incluindo negrito e fonte ampliada.
 - [ ] Conferir a abertura no Expo Go com SDK 58 e a barra nativa em `src/components/TabNavigator.tsx`.
   No iOS, verificar troca de abas, área segura, teclado e retorno de Perfil/detalhe, incluindo
   destinos de notificações. No Android e na web, verificar troca de abas e visibilidade de Equipe.

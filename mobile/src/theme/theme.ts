@@ -1,12 +1,17 @@
 import { DarkTheme, DefaultTheme } from "@react-navigation/native";
-import { MD3DarkTheme, MD3LightTheme } from "react-native-paper";
+import { Platform } from "react-native";
+import { configureFonts, MD3DarkTheme, MD3LightTheme } from "react-native-paper";
 import { colors, darkColors, type AppColors } from "./colors";
+import fontFamilies from "./fontFamilies.json";
+
+const fontFamily = Platform.select(fontFamilies);
 
 // Paper remains in use for avatars, chips and notifications.
 function makePaperTheme(base: typeof MD3LightTheme, colors: AppColors) {
   return {
     ...base,
     roundness: 4,
+    fonts: configureFonts({ config: { fontFamily } }),
     colors: {
       ...base.colors,
       primary: colors.primary,
@@ -56,6 +61,12 @@ function makePaperTheme(base: typeof MD3LightTheme, colors: AppColors) {
 function makeNavigationTheme(base: typeof DefaultTheme, colors: AppColors) {
   return {
     ...base,
+    fonts: {
+      regular: { ...base.fonts.regular, fontFamily },
+      medium: { ...base.fonts.medium, fontFamily },
+      bold: { ...base.fonts.bold, fontFamily },
+      heavy: { ...base.fonts.heavy, fontFamily },
+    },
     colors: {
       ...base.colors,
       primary: colors.primary,

@@ -1,5 +1,7 @@
 const { platformSelect } = require('nativewind/theme');
 const palettes = require('./src/theme/palette.json');
+const fontFamilies = require('./src/theme/fontFamilies.json');
+const isNative = process.env.NATIVEWIND_OS && process.env.NATIVEWIND_OS !== 'web';
 
 function paletteVariables(palette) {
   const tokens = {
@@ -35,7 +37,10 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: platformSelect({ android: 'sans-serif', ios: "'system font'", default: 'system-ui' }),
+        // NativeWind also sets NATIVEWIND_OS for web; CSS needs a real font stack.
+        sans: isNative
+          ? platformSelect({ ios: fontFamilies.ios, android: fontFamilies.android, default: fontFamilies.default })
+          : fontFamilies.web,
       },
       colors: {
         background: 'rgb(var(--background) / <alpha-value>)', foreground: 'rgb(var(--foreground) / <alpha-value>)',

@@ -66,9 +66,10 @@ Use `Text`, `Input`, `Textarea`, `SelectField`, `Button`, `Checkbox`, `Switch` e
 Buscas usam placeholder e ícone em `left`, sem outra caixa externa. Refs e callbacks nativos
 continuam disponíveis.
 
-O app segue a aparência clara ou escura do sistema e usa a fonte padrão da plataforma.
+O app segue a aparência clara ou escura do sistema. A tipografia usa Arial no iOS e no Expo Web
+e sans-serif no Android, definida em `src/theme/fontFamilies.json` para NativeWind, Paper e navegação.
 As paletas em preto, branco e cinza ficam em `src/theme/palette.json`. Os estilos nativos, ícones,
-Paper e navegação usam essa fonte, e `tailwind.config.js` gera os mesmos tokens para NativeWind 4.
+Paper e navegação usam essas cores, e `tailwind.config.js` gera os mesmos tokens para NativeWind 4.
 Use tokens semânticos (`bg-background`, `bg-card`, `text-foreground`, `bg-primary`,
 `text-muted-foreground`, `border-border`) em vez de cores por tela.
 Erros, avisos e confirmações usam texto e ícones para comunicar o estado.

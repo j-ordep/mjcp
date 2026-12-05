@@ -1,0 +1,6 @@
+{
+  "ios": "Arial",
+  "android": "sans-serif",
+  "web": "Arial, Helvetica, sans-serif",
+  "default": "sans-serif"
+}
