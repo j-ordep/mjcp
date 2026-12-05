@@ -49,7 +49,8 @@ export default function TabNavigator() {
     const content = (
       <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
         <HeaderPrimary
-          title={title}
+          title={title === "Escalas" ? "MJCP" : title}
+          subtitle={title === "Escalas" ? "Juntos para servir · Escalas" : undefined}
           avatarUri={getProfileAvatarUri(profile?.avatar_url) ?? undefined}
           avatarLabel={profile?.full_name ?? undefined}
           notificationUnreadCount={unreadCount}
@@ -81,6 +82,7 @@ export default function TabNavigator() {
           initialRouteName="Schedules"
           screenOptions={{
             lazy: true,
+            // iOS 26 owns the glass background; neutral tint follows system contrast.
             tabBarActiveTintColor: colors.primary,
             // The screen layout already reserves the native tab bar inset.
             overrideScrollViewContentInsetAdjustmentBehavior: false,
@@ -108,12 +110,12 @@ export default function TabNavigator() {
         <Tab.Navigator
           initialRouteName="Schedules"
           screenOptions={{
-            tabBarActiveTintColor: colors.primary,
-            tabBarInactiveTintColor: colors.mutedForeground,
+            tabBarActiveTintColor: colors.highlight,
+            tabBarInactiveTintColor: colors.inkForeground,
             tabBarStyle: {
-              backgroundColor: colors.surface,
+              backgroundColor: colors.ink,
               borderTopWidth: 1,
-              borderTopColor: colors.border,
+              borderTopColor: colors.ink,
               height: 45 + (insets.bottom > 0 ? insets.bottom : 24),
             },
             tabBarLabelStyle: { fontSize: 12 },

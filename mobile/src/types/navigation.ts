@@ -11,7 +11,7 @@ export type MainTabParamList = {
 };
 
 export type RootStackParamList = {
-  MonthlyPlan: { planId: string };
+  MonthlyPlan: { planId: string; occurrenceId?: string };
   MonthlySwaps: undefined;
   SignIn: undefined;
   SignUp: undefined;

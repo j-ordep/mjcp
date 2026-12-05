@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { mountScreen } from "./screenTestHelpers";
+import { colors } from "../src/theme/colors";
 
 function mountTabs(platform: "ios" | "android" | "web", access: "member" | "leader" | "admin" | "stale") {
   const userId = "current-user";
@@ -48,10 +49,31 @@ test("only iOS uses system tabs and all platforms open on Escalas", () => {
     assert.ok(navigator, platform);
     assert.equal(app.findAll(ios ? "JSTabs" : "NativeTabs").length, 0);
     assert.equal(navigator.props.initialRouteName, "Schedules");
+    if (ios) {
+      assert.equal(navigator.props.screenOptions.tabBarActiveTintColor, colors.primary);
+      assert.equal(navigator.props.screenOptions.tabBarStyle, undefined);
+    }
     assert.deepEqual(
       app.findAll(ios ? "NativeTab" : "JSTab").map((screen) => screen.props.name),
       ["Schedules", "Rooms", "Music"],
     );
+    app.cleanup();
+  }
+});
+
+test("JS tabs use ink with gold active and white inactive; Escalas preserves header actions", () => {
+  for (const platform of ["android", "web"] as const) {
+    const app = mountTabs(platform, "member");
+    const options = app.findAll("JSTabs")[0].props.screenOptions;
+    assert.equal(options.tabBarStyle.backgroundColor, colors.ink);
+    assert.equal(options.tabBarActiveTintColor, colors.highlight);
+    assert.equal(options.tabBarInactiveTintColor, colors.inkForeground);
+    const header = app.findAll("JSTab")[0].props.options.header();
+    const props = header.props.children.props.children.props;
+    assert.equal(props.title, "MJCP");
+    assert.match(props.subtitle, /Escalas/);
+    assert.equal(typeof props.onAvatarPress, "function");
+    assert.equal(typeof props.onNotificationPress, "function");
     app.cleanup();
   }
 });
