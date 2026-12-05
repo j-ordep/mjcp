@@ -5,7 +5,8 @@ export function isRoomSelectable(
   room: RoomAvailability,
   currentEventId?: string,
 ) {
-  return room.status === "available" || room.reservation?.event_id === currentEventId;
+  return room.status === "available" ||
+    (currentEventId != null && room.reservation?.event_id === currentEventId);
 }
 
 export function getNextSelectedRoomId(input: {

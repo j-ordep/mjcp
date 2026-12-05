@@ -30,11 +30,20 @@ Datas anteriores a hoje, no fuso da igreja, ficam desabilitadas. Trocar mês ou 
 limpa a seleção. Não há gravação, publicação, montagem de equipe nem conexão à API;
 o conteúdo da prévia é descartado ao sair da tela.
 
-As demais telas e services antigos ainda esperam eventos, `schedules`, `schedule_assignments`,
-funções antigas e RPCs do Supabase. Esses contratos não correspondem mais ao banco remoto.
-O código contém equipe/funções, confirmação, trocas, indisponibilidade, salas, catálogo e
-repertório, mas esses fluxos precisam ser adaptados e verificados antes de serem considerados
-funcionais com o novo schema. Os caches e a invalidação por sessão devem ser preservados.
+Salas consulta a agenda diária, cria, edita e cancela reservas independentes de eventos.
+O formulário possui datas inicial/final explícitas e preserva os instantes ao gravar.
+O banco impede intervalos ativos sobrepostos e aplica propriedade por usuário; horários
+consecutivos são permitidos e cancelar libera o período. O cliente apresenta conflitos,
+evita submissões duplicadas e reconcilia a agenda após concluir uma escrita em outra visita.
+
+O catálogo de músicas permite leitura a usuários autenticados e cadastro/edição por admin
+ou líder. O formulário registra título, artista, tom, BPM, categoria e link HTTP(S) validado.
+Repertório, preferências de cantor e importação de arquivos ainda estão pendentes.
+
+As telas/services de escalas, equipe/funções, confirmação, trocas, indisponibilidade e
+repertório ainda esperam contratos antigos de eventos e RPCs. Precisam de adaptação ao
+schema mensal; seus testes com mocks não comprovam integração remota. Os caches e a
+invalidação por sessão devem ser preservados.
 
 ## Banco remoto alinhado à API
 
@@ -53,7 +62,13 @@ Em 2026-11-16 foi aplicada a migration `20261116031253_align_api_daily_schema`:
 - A migration `20261116033652_read_monthly_preview_ministries` libera somente leitura
   dos próprios vínculos e dos ministérios dos quais a pessoa participa; admin lê todos
   os ministérios. O service restringe as opções de criação aos vínculos de liderança.
-  Não há permissão de escrita do cliente nem funções/triggers de negócio novos.
+  Essa migration não concede escrita nem adiciona funções/triggers de negócio.
+- Em 2026-12-05, `20261205052341_enable_rooms_and_song_catalog` liberou leitura autenticada
+  de salas, reservas e músicas, escrita de reservas próprias e gestão do catálogo por admin
+  ou líder. RLS e privilégios por coluna protegem dono, IDs e timestamps de criação.
+  Os testes `supabase/tests/rooms_and_music.sql` foram executados no remoto com usuários
+  fictícios e rollback: acesso anônimo, escrita de terceiros, sobreposição, reativação,
+  intervalos consecutivos, cancelamento, papéis do catálogo e validações.
   Os demais dados de domínio continuam fechados ao acesso direto do cliente.
 
 ## Transição e pendências

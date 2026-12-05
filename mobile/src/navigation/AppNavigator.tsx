@@ -13,6 +13,7 @@ import EventsScreen from "../screens/app/EventsScreen";
 import ManageMinistryMembersScreen from "../screens/app/ManageMinistryMembersScreen";
 import ManageEventPermissionsScreen from "../screens/app/ManageEventPermissionsScreen";
 import MusicDetailsScreen from "../screens/app/MusicDetailsScreen";
+import SongEditorScreen from "../screens/app/SongEditorScreen";
 import EventSetlistScreen from "../screens/app/EventSetlistScreen";
 import ProfileScreen from "../screens/app/ProfileScreen";
 import SwapRequestsScreen from "../screens/app/SwapRequestsScreen";
@@ -84,6 +85,7 @@ export default function AppNavigator() {
               name="MusicDetails"
               component={MusicDetailsScreen}
             />
+            <Stack.Screen name="SongEditor" component={SongEditorScreen} />
             <Stack.Screen
               name="ManageMinistryMembers"
               component={ManageMinistryMembersScreen}

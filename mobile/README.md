@@ -126,7 +126,13 @@ Não use reset remoto nem reparo de histórico automaticamente. Preserve migrati
 
 `npm test` não executa operações no banco. Ao adaptar um fluxo para o Supabase atual,
 verifique com dados fictícios as permissões por papel e vínculo, além das regras de gravação.
-O acesso direto pelo SDK atualmente se limita ao próprio perfil, vínculos e ministérios autorizados.
+O acesso direto pelo SDK inclui perfil/vínculos/ministérios autorizados e os fluxos de salas
+e catálogo. A migration `20261205052341_enable_rooms_and_song_catalog`, aplicada em 2026-12-05,
+habilita RLS e permissões por coluna nesses dois fluxos sem restaurar os eventos antigos.
+`supabase/tests/rooms_and_music.sql` verifica permissões e integridade com usuários fictícios
+dentro de uma transação revertida. Execute-o como dono do banco em ambiente de desenvolvimento;
+ele precisa criar temporariamente usuários do Auth para exercitar as políticas autenticadas.
+Os demais fluxos ainda precisam de adaptação; detalhes no [CONTEXT](docs/CONTEXT.md).
 
 Para conferir histórico e integridade sem exportar dados pessoais:
 

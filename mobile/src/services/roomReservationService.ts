@@ -56,7 +56,8 @@ function getErrorMessage(error: unknown) {
 function mapRoomReservationError(error: unknown, fallback: string) {
   const message = getErrorMessage(error);
 
-  if (message.includes("no_overlap")) {
+  if (message.includes("no_overlap") ||
+      (typeof error === "object" && error !== null && "code" in error && error.code === "23P01")) {
     return ROOM_RESERVATION_CONFLICT_MESSAGE;
   }
 
@@ -71,7 +72,8 @@ function mapRoomReservationError(error: unknown, fallback: string) {
     message === "Data final inválida." ||
     message === "Data inválida." ||
     message === "A data final deve ser maior que a data inicial." ||
-    message === "Intervalo da reserva inválido."
+    message === "Intervalo da reserva inválido." ||
+    message === "Informe um título de até 200 caracteres."
   ) {
     return message;
   }
@@ -111,9 +113,15 @@ function normalizeReservationWindow(input: {
 }
 
 function normalizeDayWindow(dateKey: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+    return { data: null, error: "Data inválida." };
+  }
   const startDate = new Date(`${dateKey}T00:00:00`);
 
-  if (Number.isNaN(startDate.getTime())) {
+  if (Number.isNaN(startDate.getTime()) ||
+      startDate.getFullYear() !== Number(dateKey.slice(0, 4)) ||
+      startDate.getMonth() + 1 !== Number(dateKey.slice(5, 7)) ||
+      startDate.getDate() !== Number(dateKey.slice(8, 10))) {
     return { data: null, error: "Data inválida." };
   }
 
@@ -229,7 +237,7 @@ export async function getRoomsDailyAgenda(dateKey: string) {
         endAt: reservation.end_at,
         purpose: reservation.purpose,
         category: reservation.category,
-        eventId: reservation.event_id,
+        eventId: reservation.event_id ?? null,
         isEventLinked: reservation.event_id != null,
       });
 
@@ -259,6 +267,10 @@ export async function createStandaloneRoomReservation(input: {
   endAt: string;
 }) {
   try {
+    const title = input.title.trim();
+    if (!title || title.length > 200) {
+      throw new Error("Informe um título de até 200 caracteres.");
+    }
     const normalizedWindow = normalizeReservationWindow(input);
 
     if (normalizedWindow.error || !normalizedWindow.data) {
@@ -281,9 +293,8 @@ export async function createStandaloneRoomReservation(input: {
       .insert([
         {
           room_id: input.roomId,
-          event_id: null,
           reserved_by: user.id,
-          purpose: input.title,
+          purpose: title,
           category: normalizeEventCategory(input.category),
           start_at: normalizedWindow.data.startAt,
           end_at: normalizedWindow.data.endAt,
@@ -357,6 +368,34 @@ export async function cancelStandaloneRoomReservation(reservationId: string) {
       data: null,
       error: mapRoomReservationError(error, ROOM_RESERVATION_CANCEL_ERROR_MESSAGE),
     };
+  }
+}
+
+export async function updateStandaloneRoomReservation(input: {
+  reservationId: string;
+  title: string;
+  category: RoomReservation["category"];
+  startAt: string;
+  endAt: string;
+}) {
+  try {
+    const title = input.title.trim();
+    if (!title || title.length > 200) throw new Error("Informe um título de até 200 caracteres.");
+    const window = normalizeReservationWindow(input);
+    if (!window.data) throw new Error(window.error ?? "Intervalo da reserva inválido.");
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    if (!user) throw new Error("Usuário não autenticado.");
+    const { data, error } = await supabase.from("room_reservations")
+      .update({ purpose: title, category: normalizeEventCategory(input.category),
+        start_at: window.data.startAt, end_at: window.data.endAt })
+      .eq("id", input.reservationId).eq("reserved_by", user.id).eq("status", "active")
+      .select("*").single();
+    if (error) throw error;
+    if (!data) throw new Error("Reserva não encontrada.");
+    return { data: data as RoomReservation, error: null };
+  } catch (error: unknown) {
+    return { data: null, error: mapRoomReservationError(error, ROOM_RESERVATION_CREATE_ERROR_MESSAGE) };
   }
 }
 

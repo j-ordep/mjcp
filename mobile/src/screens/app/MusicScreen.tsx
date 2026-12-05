@@ -16,11 +16,13 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-import NextEventSetlistCard from "../../components/music/NextEventSetlistCard";
+import DefaultButton from "../../components/button/DefaultButton";
 import type { RootStackParamList } from "../../types/navigation";
-import { getSongsCatalog, getNextUpcomingEventSetlist } from "../../services/musicService";
-import type { EventSetlistSong } from "../../services/musicService";
-import type { Event, Song, SongCategory } from "../../types/models";
+import { getSongsCatalog } from "../../services/musicService";
+import type { Song, SongCategory } from "../../types/models";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { useMinistryStore } from "../../stores/useMinistryStore";
+import { canManageSongCatalog } from "../../utils/songForm";
 
 type CategoryFilter = "todas" | SongCategory;
 
@@ -48,32 +50,36 @@ export default function MusicScreen() {
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("todas");
   const [search, setSearch] = useState("");
   const [songs, setSongs] = useState<Song[]>([]);
-  const [nextEvent, setNextEvent] = useState<Event | null>(null);
-  const [nextSetlistSongs, setNextSetlistSongs] = useState<EventSetlistSong[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [screenError, setScreenError] = useState<string | null>(null);
 
   const revision = useRef(0);
+  const { session, profile, sessionRevision } = useAuthStore();
+  const scope = useMinistryStore();
+  const { fetchUserMinistries } = scope;
+  const canManage = canManageSongCatalog(session?.user.id, profile, scope);
 
   const loadScreen = useCallback(async (refresh = false) => {
     const request = ++revision.current;
     setIsLoading(!refresh);
     setIsRefreshing(refresh);
-    const [catalog, next] = await Promise.all([getSongsCatalog(), getNextUpcomingEventSetlist()]);
-    if (request !== revision.current) return;
-    setSongs(catalog.data ?? []);
-    setNextEvent(next.data?.event ?? null);
-    setNextSetlistSongs(next.data?.songs ?? []);
-    setScreenError(catalog.error ?? next.error);
+    const catalog = await getSongsCatalog();
+    if (request !== revision.current || useAuthStore.getState().sessionRevision !== sessionRevision) return;
+    const nextSongs = catalog.data ?? [];
+    setSongs(nextSongs);
+    setActiveCategory((selected) => selected === "todas" || nextSongs.some((song) => song.category === selected) ? selected : "todas");
+    setScreenError(catalog.error ? "Não foi possível carregar o catálogo. Tente novamente." : null);
     setIsLoading(false);
     setIsRefreshing(false);
-  }, []);
+  }, [sessionRevision]);
 
   useFocusEffect(useCallback(() => {
+    setSongs([]);
+    void fetchUserMinistries(true);
     void loadScreen();
     return () => { revision.current++; };
-  }, [loadScreen]));
+  }, [loadScreen, fetchUserMinistries]));
 
   const categories = useMemo(() => {
     const dynamicCategories = Array.from(
@@ -160,12 +166,7 @@ export default function MusicScreen() {
             </View>
           ) : null}
 
-          <NextEventSetlistCard
-            event={nextEvent}
-            songs={nextSetlistSongs}
-            onOpenSong={openSongDetails}
-            onOpenSetlist={() => nextEvent && navigation.navigate("EventSetlist", { eventId: nextEvent.id })}
-          />
+          {canManage ? <View style={{ marginBottom: 18 }}><DefaultButton variant="outline" onPress={() => navigation.navigate("SongEditor")}>Cadastrar música</DefaultButton></View> : null}
 
           <Text style={{ fontWeight: "700", fontSize: 16, marginBottom: 10 }}>
             Catálogo

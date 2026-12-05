@@ -1,6 +1,7 @@
 import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
-import { useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { Alert, Linking, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Badge } from "../../components/ui/badge";
@@ -11,6 +12,9 @@ import DefaultButton from "../../components/button/DefaultButton";
 import type { RootStackParamList } from "../../types/navigation";
 import { getSongById } from "../../services/musicService";
 import type { Song, SongCategory } from "../../types/models";
+import { useAuthStore } from "../../stores/useAuthStore";
+import { useMinistryStore } from "../../stores/useMinistryStore";
+import { canManageSongCatalog, isSafeSongUrl } from "../../utils/songForm";
 
 type MusicDetailsScreenProps = NativeStackScreenProps<
   RootStackParamList,
@@ -43,17 +47,24 @@ export default function MusicDetailsScreen({
   const [song, setSong] = useState<Song | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [screenError, setScreenError] = useState<string | null>(null);
+  const { session, profile, sessionRevision } = useAuthStore();
+  const scope = useMinistryStore();
+  const { fetchUserMinistries } = scope;
+  const canManage = canManageSongCatalog(session?.user.id, profile, scope);
+  const revision = useRef(0);
 
-  const loadSong = async () => {
+  const loadSong = useCallback(async () => {
+    const request = ++revision.current;
     setIsLoading(true);
     setScreenError(null);
 
     const result = await getSongById(songId);
+    if (request !== revision.current || useAuthStore.getState().sessionRevision !== sessionRevision) return;
 
     if (result.error || !result.data) {
       setSong(null);
       setScreenError(
-        result.error ?? "Nao foi possivel carregar esta musica agora.",
+        "Não foi possível carregar esta música agora.",
       );
       setIsLoading(false);
       return;
@@ -61,22 +72,27 @@ export default function MusicDetailsScreen({
 
     setSong(result.data);
     setIsLoading(false);
-  };
+  }, [songId, sessionRevision]);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    setSong(null);
+    void fetchUserMinistries(true);
     void loadSong();
-  }, [songId]);
+    return () => { revision.current++; };
+  }, [loadSong, fetchUserMinistries]));
 
   const handleOpenSongLink = async () => {
+    const request = revision.current;
     const songLink = song?.lyrics_url?.trim();
 
-    if (!songLink) {
+    if (!songLink || !isSafeSongUrl(songLink)) {
       Alert.alert("Link indisponivel", "Esta musica ainda nao possui link cadastrado.");
       return;
     }
 
     try {
       const supported = await Linking.canOpenURL(songLink);
+      if (request !== revision.current || useAuthStore.getState().sessionRevision !== sessionRevision) return;
 
       if (!supported) {
         throw new Error("unsupported");
@@ -117,6 +133,7 @@ export default function MusicDetailsScreen({
           </View>
         ) : song ? (
           <>
+            {canManage ? <View style={{ marginBottom: 18 }}><DefaultButton variant="outline" onPress={() => navigation.navigate("SongEditor", { songId })}>Editar música</DefaultButton></View> : null}
             <View style={{ marginBottom: 18 }}>
               <Text style={{ fontSize: 28, fontWeight: "800", marginBottom: 6 }}>
                 {song.title}

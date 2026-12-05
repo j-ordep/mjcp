@@ -9,6 +9,15 @@ import {
   normalizeRoomReservationTimeValue,
 } from "../src/utils/roomReservationForm";
 
+test("room reservation supports an explicit end date and rejects impossible calendar dates", () => {
+  const window = buildRoomReservationWindow("2099-01-01", "23:00", "01:00", "2099-01-02");
+  assert.ok(window);
+  assert.equal(new Date(window.endAt).getTime() - new Date(window.startAt).getTime(), 2 * 60 * 60 * 1000);
+  assert.equal(buildRoomReservationWindow("2099-02-30", "10:00", "11:00", "2099-03-03"), null);
+  assert.equal(buildRoomReservationWindow("2099-01-02", "10:00", "11:00", "2099-01-01"), null);
+  assert.equal(buildRoomReservationWindow("bad", "10:00", "11:00", "2099-01-03"), null);
+});
+
 test("applyRoomReservationTimeMask keeps only four digits and inserts the separator", () => {
   assert.equal(applyRoomReservationTimeMask("1930"), "19:30");
   assert.equal(applyRoomReservationTimeMask("1a2b3c4d5"), "12:34");

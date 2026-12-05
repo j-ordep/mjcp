@@ -1,7 +1,8 @@
 import {
-  buildUtcRangeFromLocalForm,
   createLocalDateTime,
+  formatLocalDateKey,
   getDefaultEndAt,
+  normalizeEventRange,
 } from "./eventDate";
 
 export const DEFAULT_ROOM_RESERVATION_START_TIME = "19:00";
@@ -77,16 +78,18 @@ export function buildRoomReservationWindow(
   dateKey: string,
   startTime: string,
   endTime: string,
+  endDateKey = dateKey,
 ) {
   if (!isValidRoomReservationTimeValue(startTime) || !isValidRoomReservationTimeValue(endTime)) {
     return null;
   }
 
-  const result = buildUtcRangeFromLocalForm({
-    dateKey,
-    startTime,
-    endTime,
-  });
+  const start = createLocalDateTime(dateKey, startTime);
+  const end = createLocalDateTime(endDateKey, endTime);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !/^\d{4}-\d{2}-\d{2}$/.test(endDateKey) ||
+      Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) ||
+      formatLocalDateKey(start) !== dateKey || formatLocalDateKey(end) !== endDateKey) return null;
+  const result = normalizeEventRange({ startAt: start.toISOString(), endAt: end.toISOString() });
 
   if (!result.data || result.error) {
     return null;

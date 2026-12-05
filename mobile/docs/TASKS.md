@@ -4,9 +4,27 @@ Revisado em 2026-12-05. Este é o backlog do mobile.
 Comportamento atual em [CONTEXT](CONTEXT.md); execução e banco atual no [README](../README.md).
 
 O Supabase recebeu o schema da API, sem os contratos antigos de eventos/escalas/RPCs.
-O login, a leitura dos próprios vínculos/ministérios e a prévia mensal local estão disponíveis;
-os demais fluxos precisam ser adaptados ao schema e às permissões atuais.
+Login, vínculos/ministérios, prévia mensal local, reservas e catálogo de músicas estão no código.
+Reservas e catálogo receberam permissões e testes remotos com dados fictícios e rollback;
+escalas, equipe, confirmação/trocas, indisponibilidade e repertório ainda precisam de adaptação.
 O Supabase continua sendo o backend do mobile e a integração HTTP fica para depois.
+
+## Fluxos completos com o Supabase — implementação autorizada
+
+- [ ] Escalas: substituir consultas legadas por planos mensais e ocorrências; salvar rascunho
+  privado, montar equipe com capabilities, publicar atomicamente e consultar participação.
+  Verificar concorrência, conflito diário, histórico, confirmações, trocas e notificações.
+- [ ] Repertório: adaptar ao vínculo por ocorrência, com ordem, cantor e tom da execução;
+  preservar preferências e histórico e conferir autorização por ministério.
+- [ ] Importações: adicionar seleção de arquivo e revisão editável antes de persistir.
+  PDF da escala aguarda o modelo do usuário para mapear colunas/dados sem adivinhação;
+  avaliar extração de texto de TXT/DOCX para cadastro de música sem executar conteúdo.
+- [ ] Revisão final: verificar políticas e operações reais com usuários fictícios e rollback,
+  testes relevantes, tipos, bundles e análise de segurança; registrar separadamente o que
+  foi executado no banco, no cliente e o que ainda exige dispositivo físico.
+- [ ] Confirmar reservas por dois pedidos realmente paralelos, além dos testes já executados
+  de exclusão, intervalos consecutivos e reativação em transação única. Não persistir fixtures
+  fora de transação sem garantir sua remoção.
 
 ## Ajustes de navegação e filtros
 
@@ -69,9 +87,11 @@ estão no [README](../README.md).
   com dados fictícios: liderança no próprio ministério, confirmação/troca até o fim do dia,
   histórico, salas, repertório e notificações/logout. Não recriar o fluxo antigo em SQL.
 
-## Refatorações do mobile — prontas para outro agente
+## Refatorações legadas — reavaliar após adaptação ao schema mensal
 
-Somente planejamento nesta rodada. Executar uma tarefa por vez, na ordem abaixo, sem alterar
+Os recortes abaixo foram escritos para os contratos antigos. Reavaliar seus pontos de entrada
+e nomes após adaptar escalas/repertório; preservar os cenários de estado e sessão relevantes.
+Executar uma tarefa por vez, na ordem abaixo, sem alterar
 produto, services, schema ou autenticação. Ler os arquivos indicados e as orientações do AGENTS.
 As dependências de eventos/Supabase continuam até a migração; não antecipar contratos HTTP.
 

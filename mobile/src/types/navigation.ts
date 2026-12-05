@@ -46,6 +46,7 @@ export type RootStackParamList = {
   MusicDetails: {
     songId: string;
   };
+  SongEditor: { songId?: string } | undefined;
   EventSetlist: { eventId: string };
   ManageMinistryMembers:
   | {
