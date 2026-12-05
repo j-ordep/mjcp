@@ -19,6 +19,11 @@ for (const [mode, colors] of Object.entries(palettes)) {
       ["muted caption", colors.mutedForeground, colors.muted],
       ["primary action", colors.primaryForeground, colors.primary],
       ["pressed action", colors.primaryForeground, colors.primaryPressed],
+      ["highlight action", colors.highlightForeground, colors.highlight],
+      ["pressed highlight action", colors.highlightForeground, colors.highlightPressed],
+      ["ink title", colors.inkForeground, colors.ink],
+      ["ink caption", colors.inkMuted, colors.ink],
+      ["highlight on ink", colors.highlight, colors.ink],
       ["secondary action", colors.secondaryForeground, colors.secondary],
       ["inverse caption", colors.inverseMuted, colors.primary],
       ["success", colors.success, colors.successMuted],
@@ -33,3 +38,10 @@ for (const [mode, colors] of Object.entries(palettes)) {
     }
   });
 }
+
+test("light and dark expose identical tokens and retain neutral primary actions", () => {
+  assert.deepEqual(Object.keys(palettes.light).sort(), Object.keys(palettes.dark).sort());
+  assert.equal(palettes.light.background, "#FAFAFA");
+  assert.equal(palettes.light.primary, "#171717");
+  for (const colors of Object.values(palettes)) assert.equal(colors.highlight, "#E6AD24");
+});

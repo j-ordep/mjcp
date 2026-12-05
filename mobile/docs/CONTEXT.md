@@ -1,72 +1,146 @@
-# Contexto do mobile
+# Mobile: contexto e arquitetura
 
-Aplicativo interno para organizar escalas, equipe, salas e músicas de uma igreja.
-As regras do produto ficam em [REGRAS_DE_NEGOCIO](../../api/docs/REGRAS_DE_NEGOCIO.md).
-Este arquivo descreve o código do cliente e a estrutura remota que ele usa.
+O objetivo é publicar um aplicativo de manutenção simples e evoluir para SaaS. O recorte
+atual atende uma igreja. Este arquivo separa implementação existente de direção de evolução;
+as [regras de negócio](../../api/docs/REGRAS_DE_NEGOCIO.md) continuam sendo a fonte do produto.
 
-## Confirmado no código
+## Estado atual
 
-O cliente usa o SDK Supabase para autenticação e acesso direto aos dados.
-A integração com a API Fastify está adiada.
-A navegação aguarda a restauração da sessão no Expo Go e na web. Sem sessão válida,
-mostra o login em desenvolvimento e produção; após entrar, abre em Escalas. Sair retorna ao login.
-O login usa componentes locais de `src/components/ui`; no navegador, o formulário não
-intercepta os cliques para executar `Keyboard.dismiss`.
+O cliente usa Expo, React Native, TypeScript, React Navigation, NativeWind e Zustand.
+Autenticação e dados usam Supabase. Fastify está em desenvolvimento separado; sua
+integração HTTP está adiada e não é requisito para evoluir a interface atual.
 
-O iOS usa a barra de abas do sistema com símbolos SF. Android e web usam a barra do
-React Navigation renderizada em JavaScript. As três plataformas abrem em Escalas,
-compartilham Salas e Músicas e mostram Equipe apenas para admin ou líder com vínculo
-confirmado. Perfil e notificações ficam no cabeçalho.
+| Fluxo | Implementação e limites |
+| --- | --- |
+| Acesso e navegação | Aguarda restaurar sessão; login sem sessão e Escalas após entrar. Logout retorna ao login. iOS usa abas nativas/SF Symbols; Android/web usam abas JavaScript. Equipe aparece para admin ou líder com vínculo confirmado. |
+| Escalas mensais | `MonthlySchedulesScreen`, `CreateScheduleScreen`, `MonthlyPlanScreen` e `MonthlySwapsScreen` usam `monthlyScheduleService.ts`. Criação já persiste rascunho privado e abre montagem; não é prévia descartável. Há cópia de equipes, publicação, edição por ocorrência, confirmação, trocas e histórico. |
+| Indisponibilidade e avisos | Dias bloqueados são pessoais; notificações são do destinatário, com assinatura Realtime e destinos mensais. |
+| Salas | Agenda e reservas independentes de eventos; criação/edição/cancelamento com propriedade e proteção de sobreposição no banco. |
+| Músicas | Catálogo com leitura autenticada e gestão por admin/líder; repertório por ocorrência, preferências de cantor e importação pendentes. |
+| Transição | Equipe/funções, edição de perfil e repertório ainda têm contratos antigos a adaptar. A leitura do próprio perfil usa a view de compatibilidade `profiles`. Telas/services de eventos e escalas antigas permanecem no repositório, fora da entrada mensal. |
 
-A interface usa preto, branco e cinza nos dois temas e segue a preferência visual
-do sistema. A tipografia usa Arial no iOS e no Expo Web e sans-serif no Android.
+A opção A está implementada: principal com próxima participação própria, filtros,
+atalhos e rascunhos; criação em Datas → Equipes → Revisão, com branco predominante,
+preto nas áreas de apoio e dourado nas ações/seleções. Montar equipes guarda um rascunho
+privado e substitui a rota inicial; a montagem edita um dia por vez, busca integrantes e
+funções habilitadas, copia equipes com confirmação e recolhe detalhes opcionais.
+Ir à revisão salva as alterações; os avisos por data permanecem visíveis antes de publicar.
+Escalas publicadas abrem em leitura e exigem ação explícita para editar o dia selecionado.
+Tipos, testes e exports locais passaram; validação visual no Expo Go/Expo Web permanece
+pendente em [TASKS](TASKS.md).
 
-Em Escalas, o botão de criação aparece para admin ou para quem lidera algum ministério,
-conforme os vínculos do usuário da sessão. A criação agora abre uma prévia mensal local:
-admin escolhe qualquer ministério; líder escolhe entre os que lidera. Uma única opção
-fica selecionada e fixa. O calendário permite marcar dias e usar atalhos por dia da semana;
-a prévia mostra uma ocorrência por data, em ordem, com horário informativo opcional.
-Datas anteriores a hoje, no fuso da igreja, ficam desabilitadas. Trocar mês ou ministério
-limpa a seleção. Não há gravação, publicação, montagem de equipe nem conexão à API;
-o conteúdo da prévia é descartado ao sair da tela.
+## Direção arquitetural
 
-As demais telas e services antigos ainda esperam eventos, `schedules`, `schedule_assignments`,
-funções antigas e RPCs do Supabase. Esses contratos não correspondem mais ao banco remoto.
-O código contém equipe/funções, confirmação, trocas, indisponibilidade, salas, catálogo e
-repertório, mas esses fluxos precisam ser adaptados e verificados antes de serem considerados
-funcionais com o novo schema. Os caches e a invalidação por sessão devem ser preservados.
+Manter um cliente modular por responsabilidades, com componentes de domínio e uma
+fronteira explícita para dados. Evoluir a estrutura existente conforme problemas reais;
+não fazer reorganização geral para antecipar escala.
 
-## Banco remoto alinhado à API
+### Responsabilidades e dependências
 
-Em 2026-11-16 foi aplicada a migration `20261116031253_align_api_daily_schema`:
+Fluxo esperado: **tela/componente de fluxo → service → Supabase (hoje) ou API (futuro)**.
+Stores e hooks apoiam a coordenação quando necessários; não são camadas obrigatórias.
 
-- As 16 tabelas de domínio correspondem ao schema exportado de `api/src/modules/**/*.tables.ts`.
-- `users`, `ministry_positions` e `ministry_member_capabilities` substituem os nomes antigos.
-- `schedule_plans`, `schedule_occurrences` e `schedule_occurrence_assignments` representam o fluxo mensal.
-- Contas do Auth, usuários, ministérios, funções, vínculos, capabilities, indisponibilidade,
-  salas, reservas e músicas foram mantidos. Eventos, escalas, trocas e avisos antigos de teste
-  foram descartados com autorização do usuário; planos e ocorrências iniciam vazios.
-- O banco mantém tipos, FKs, unicidades e checks simples. Não há triggers de negócio de escalas.
-  Conflitos, publicação e bloqueio após o fim do dia serão executados na API TypeScript.
-- As tabelas novas têm RLS habilitado. A view `profiles` permite apenas ler o próprio perfil,
-  mantendo o login atual; o trigger do Auth somente cria o correspondente registro em `users`.
-- A migration `20261116033652_read_monthly_preview_ministries` libera somente leitura
-  dos próprios vínculos e dos ministérios dos quais a pessoa participa; admin lê todos
-  os ministérios. O service restringe as opções de criação aos vínculos de liderança.
-  Não há permissão de escrita do cliente nem funções/triggers de negócio novos.
-  Os demais dados de domínio continuam fechados ao acesso direto do cliente.
+| Local | Responsabilidade |
+| --- | --- |
+| `src/screens` | Coordenar navegação, carregamento, ações e estados do fluxo. Não conhecer tabelas, RPCs ou detalhes de transporte. |
+| `src/components/ui` | Primitivas visuais reutilizáveis, sem consulta de dados ou regra de ministério/escala. |
+| `src/components/schedule`, `rooms`, `music`, `ministry` | Componentes do domínio. Preferir props/callbacks; componentes que coordenam dados usam services e tornam essa responsabilidade explícita. |
+| `src/services` | Encapsular SDK/HTTP, payloads, mapeamentos e erros de acesso a dados. Oferecer operações nomeadas pelo fluxo. |
+| `src/stores` | Estado compartilhado entre telas, como sessão, vínculos e notificações; cache com proprietário e invalidação definidos. |
+| `src/hooks` | Ciclo de vida React reutilizado ou coordenação complexa com responsabilidade própria, sem apenas esconder setters. |
+| `src/utils` | Funções puras de datas, apresentação, transformação e validação local, sem I/O. |
+| `src/types`, `src/theme`, `src/navigation` | Contratos compartilhados, identidade visual e rotas tipadas, respectivamente. |
 
-## Transição e pendências
+Essa é a direção para código novo e para o trecho alterado; arquivos legados podem divergir.
+Tipos usados só por uma operação podem permanecer no service, como no fluxo mensal.
+Promova-os para `types` quando houver responsabilidade compartilhada; não crie DTO/model/viewmodel
+idênticos apenas para formar camadas.
 
-O contrato de ocorrência usa `date` civil e `time` informativo opcional, sem evento nem
-intervalo de horário. As regras completas ficam na referência de negócio, sem duplicação aqui.
-A API ainda cria somente o rascunho mensal vazio; autenticação por token, persistência das
-ocorrências, publicação e consultas continuam pendentes no backend.
+### Legibilidade e estado
 
-Enquanto o mobile permanece no Supabase, evoluir os services e as permissões sobre o schema
-atual, por fluxo. A prévia mensal funciona com estado local. As tarefas de integração futura
-com a API continuam em [TASKS](TASKS.md).
-Tipos e testes locais não comprovam integração nem interação nativa após a troca de schema.
+- Cada função deve expressar uma intenção; use nomes do domínio, retorno explícito na
+  fronteira e tipos para entradas/saídas. Evite `any`, casts sem validação de dados externos,
+  booleanos ambíguos e múltiplas operações comprimidas na mesma linha no código novo.
+- Derive filtros, contagens e permissões de apresentação dos dados existentes. Não mantenha
+  cópias sincronizadas sem necessidade. Edição local, rascunho salvo e publicação são estados distintos.
+- Mantenha o formulário no menor dono possível. Extraia componente quando houver bloco
+  com propósito próprio; hook quando houver ciclo de vida próprio. Uma função pura basta
+  para cálculo; store global não é destino padrão de formulário.
+- Preserve rascunho em erro/refoco; confirme descarte. Diferencie falha na escrita de
+  escrita concluída cuja releitura falhou. Não repita uma escrita sem reconciliar o estado.
+- Descarte respostas de sessão, visita ou requisição antiga. Logout invalida cache e
+  subscriptions; uma resposta tardia não pode repovoar dados de outra conta. Preserve
+  debounce, seleção e busca na duração prevista pelo fluxo.
+- UI impede envio duplicado; backend garante revisão, autorização e atomicidade. `null`,
+  campo omitido e `[]` têm significados próprios e devem sobreviver aos mapeamentos.
+- Data civil `YYYY-MM-DD` e horário local opcional `HH:mm` não são instantes UTC.
+  Centralize conversões; hoje os limites diários usam `America/Sao_Paulo`. Reservas e
+  timestamps técnicos preservam instantes. Não aplique uma conversão genérica aos dois casos.
 
-- [TASK do backend](../../api/docs/TASK.md): banco, API e definições.
-- [README](../README.md): execução e verificações do cliente.
+### Backend e crescimento
+
+Hoje as operações mensais usam RPCs transacionais, revisão otimista e RLS. O cliente
+apresenta avisos e erros; publicação, conflito por pessoa/data e aceite de troca precisam
+continuar garantidos no backend. Preserve a proteção de reservas simultâneas.
+Grants e RLS têm responsabilidades distintas no acesso direto pelo SDK; consulte a
+[documentação de segurança da Data API](https://supabase.com/docs/guides/api/securing-your-api).
+
+Na futura API Fastify, a direção registrada é regra de negócio em service TypeScript e
+persistência/transação em repository, com constraints simples no banco. A presença atual
+de RPCs no Supabase não muda essa decisão da API. Migre um fluxo de cada vez, validando
+contratos e autorização antes de retirar sua implementação anterior.
+
+Para crescer, limitar consultas ao período e aos dados necessários, paginar listas que
+possam crescer e evitar buscar o detalhe de todos os registros para montar um resumo.
+A listagem mensal hoje faz uma consulta de detalhes por plano: é um ponto a medir e
+evoluir, não um padrão a copiar. Use listas virtualizadas quando o volume justificar.
+Adicionar cache exige definir chave, validade e invalidação; otimizar a partir de medidas.
+
+Evolução para SaaS, ainda pendente:
+
+- Definir organização/igreja e vínculos como contexto explícito. Antes de atender várias
+  igrejas, garantir isolamento nas consultas, escritas, permissões, arquivos, notificações
+  e testes de acesso cruzado; filtro na tela não resolve isolamento.
+- Quando houver organização ativa, incluí-la nas chaves de cache e invalidar dados ao trocá-la.
+  Até lá, preservar isolamento por sessão/ministério e evitar IDs ou nomes fixos de igreja
+  espalhados no cliente. Não adicionar `tenant_id` isoladamente como suposta preparação completa.
+- Publicar para uma igreja também exige build de produção, configuração de ambiente,
+  diagnóstico sem dados sensíveis e validação dos fluxos reais. Cobrança, planos, modo offline,
+  filas ou serviços separados entram por necessidade definida; não são requisitos desta revisão.
+
+## Padrão visual
+
+Use `src/theme/palette.json` como fonte de cores e `fontFamilies.json` para fontes.
+`tailwind.config.js` deriva tokens NativeWind; estilos nativos usam `useColors`; Paper e
+navegação recebem os mesmos temas em `theme.ts`. A aparência acompanha o sistema.
+
+- Identidade aprovada: base clara com branco/cinza, preto nas áreas de apoio e dourado
+  `#E6AD24` para destaque de ações/seleção, com equivalente escuro. Use os tokens
+  `background`, `surface`/`card`, `foreground`, `muted`, `border`, `highlight` e respectivos
+  contrastes; não replique hexadecimais nas telas nem use dourado como texto pouco legível.
+- Arial no iOS/web e sans-serif no Android. Reuse a hierarquia de títulos, textos e metadados,
+  espaçamentos, bordas e raios das primitivas e telas do fluxo. Uma mudança global pertence
+  ao tema/componente compartilhado, não a exceções espalhadas.
+- Prefira `Text`, `Input`, `Textarea`, `SelectField`, `Button`/`DefaultButton`, `Checkbox`,
+  `Switch`, `Separator`, `Card` e `Badge` locais. Preserve a licença MIT do código adaptado
+  do React Native Reusables. Paper ainda é usado; não introduza outra biblioteca visual.
+- `Input`: rótulo/erro/ajuda na primitiva; `containerStyle` espaça o conjunto,
+  `fieldClassName` estiliza a caixa e `style` o campo nativo. Busca usa placeholder/ícone
+  `left`, sem outra caixa. Select em modal nativo precisa de PortalHost local; consulte
+  `RoomReservationModal` antes de alterar posicionamento/fechamento.
+- Cada tela deve ter ação principal clara e estados de carregamento, vazio, erro e sucesso
+  recuperável. Use texto/ícone além de cor para situações e erros. Preserve rótulos acessíveis,
+  foco, fonte ampliada e alvos de toque das primitivas; evite altura fixa que corte texto.
+- Reutilize cabeçalhos, navegação e padrões de formulário. Adapte à plataforma quando houver
+  motivo concreto, como abas nativas no iOS, mantendo o mesmo fluxo e vocabulário do produto.
+
+## Evidências e manutenção
+
+As migrations de novembro alinham o schema mensal e a leitura de vínculos; as de dezembro
+habilitam salas/catálogo, operações mensais e Realtime. Arquivos em
+[`supabase/migrations`](../supabase/migrations); suítes SQL e comandos no [README](../README.md).
+Os documentos anteriores registram testes remotos com dados fictícios/rollback em 2026-12-05.
+Esse registro não comprova o estado remoto atual, concorrência real ou prontidão de produção.
+
+Atualize esta referência quando mudar arquitetura, padrão visual ou capacidade do cliente.
+Pendências ficam em [TASKS](TASKS.md); regras de produto e trabalho da API em suas referências.

@@ -3,6 +3,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ActivityIndicator, View } from "react-native";
 
 import TabNavigator from "../components/TabNavigator";
+import MonthlyPlanScreen from "../screens/app/MonthlyPlanScreen";
+import MonthlySwapsScreen from "../screens/app/MonthlySwapsScreen";
 import BlockDatesScreen from "../screens/app/BlockDatesScreen";
 import CreateEventScreen from "../screens/app/CreateEventScreen";
 import CreateScheduleScreen from "../screens/app/CreateScheduleScreen";
@@ -13,6 +15,7 @@ import EventsScreen from "../screens/app/EventsScreen";
 import ManageMinistryMembersScreen from "../screens/app/ManageMinistryMembersScreen";
 import ManageEventPermissionsScreen from "../screens/app/ManageEventPermissionsScreen";
 import MusicDetailsScreen from "../screens/app/MusicDetailsScreen";
+import SongEditorScreen from "../screens/app/SongEditorScreen";
 import EventSetlistScreen from "../screens/app/EventSetlistScreen";
 import ProfileScreen from "../screens/app/ProfileScreen";
 import SwapRequestsScreen from "../screens/app/SwapRequestsScreen";
@@ -62,6 +65,8 @@ export default function AppNavigator() {
         ) : (
           <>
             <Stack.Screen name="Main" component={TabNavigator} />
+            <Stack.Screen name="MonthlyPlan" component={MonthlyPlanScreen} getId={({ params }) => params.planId} />
+            <Stack.Screen name="MonthlySwaps" component={MonthlySwapsScreen} />
             <Stack.Screen name="EventDetails" component={EventDetailsScreen} />
             <Stack.Screen name="EventsScreen" component={EventsScreen} />
             <Stack.Screen
@@ -84,6 +89,7 @@ export default function AppNavigator() {
               name="MusicDetails"
               component={MusicDetailsScreen}
             />
+            <Stack.Screen name="SongEditor" component={SongEditorScreen} />
             <Stack.Screen
               name="ManageMinistryMembers"
               component={ManageMinistryMembersScreen}

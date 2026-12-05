@@ -2,6 +2,7 @@ import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { Calendar as CalendarIcon } from "lucide-react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
@@ -18,7 +19,9 @@ import CalendarModal from "../../components/utils/CalendarModal";
 import {
   cancelStandaloneRoomReservation,
   createStandaloneRoomReservation,
+  updateStandaloneRoomReservation,
   getRoomsDailyAgenda,
+  type RoomDailyAgendaItem,
   type RoomDailyAgendaRoom,
 } from "../../services/roomReservationService";
 import { useAuthStore } from "../../stores/useAuthStore";
@@ -43,6 +46,7 @@ export default function RoomsScreen() {
   const [reservationTarget, setReservationTarget] = useState<{
     id: string;
     name: string;
+    reservation?: RoomDailyAgendaItem;
   } | null>(null);
   const [dailyAgendaRooms, setDailyAgendaRooms] = useState<RoomDailyAgendaRoom[]>([]);
   const [isLoadingDailyAgenda, setIsLoadingDailyAgenda] = useState(false);
@@ -51,6 +55,9 @@ export default function RoomsScreen() {
   const [submittingRoomId, setSubmittingRoomId] = useState<string | null>(null);
   const [cancellingReservationId, setCancellingReservationId] = useState<string | null>(null);
   const dailyAgendaRequestIdRef = useRef(0);
+  const writeInFlight = useRef(false);
+  const visit = useRef(0);
+  const focused = useRef(false);
   const mounted = useRef(true);
   const selectedDateRef = useRef(selectedDateISO);
   selectedDateRef.current = selectedDateISO;
@@ -65,7 +72,8 @@ export default function RoomsScreen() {
 
     const { data, error } = await getRoomsDailyAgenda(dateKey);
 
-    if (requestId !== dailyAgendaRequestIdRef.current || !mounted.current || dateKey !== selectedDateRef.current) {
+    if (requestId !== dailyAgendaRequestIdRef.current || !mounted.current || !focused.current || dateKey !== selectedDateRef.current ||
+        useAuthStore.getState().sessionRevision !== sessionRevision) {
       return;
     }
 
@@ -78,7 +86,7 @@ export default function RoomsScreen() {
     }
 
     setIsLoadingDailyAgenda(false);
-  }, [selectedDateISO]);
+  }, [selectedDateISO, sessionRevision]);
 
   const refreshAll = useCallback(async () => {
     setIsRefreshing(true);
@@ -94,9 +102,16 @@ export default function RoomsScreen() {
     return () => { mounted.current = false; dailyAgendaRequestIdRef.current++; };
   }, []);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
+    focused.current = true;
+    visit.current++;
+    setDailyAgendaRooms([]);
+    setReservationTarget(null);
+    setSubmittingRoomId(null);
+    setCancellingReservationId(null);
     void loadDailyAgenda(selectedDateISO);
-  }, [loadDailyAgenda, selectedDateISO]);
+    return () => { focused.current = false; dailyAgendaRequestIdRef.current++; visit.current++; };
+  }, [loadDailyAgenda, selectedDateISO]));
 
   const handleCreateReservation = async (payload: {
     title: string;
@@ -104,36 +119,46 @@ export default function RoomsScreen() {
     startAt: string;
     endAt: string;
   }) => {
-    if (!reservationTarget || !isCurrentSession()) {
+    if (!reservationTarget || !isCurrentSession() || writeInFlight.current) {
       return;
     }
 
+    writeInFlight.current = true;
+    const operationVisit = visit.current;
     setSubmittingRoomId(reservationTarget.id);
 
-    const { error } = await createStandaloneRoomReservation({
-      roomId: reservationTarget.id,
+    const input = {
       title: payload.title,
       category: payload.category,
       startAt: payload.startAt,
       endAt: payload.endAt,
-    });
+    };
+    const { error } = reservationTarget.reservation
+      ? await updateStandaloneRoomReservation({ ...input, reservationId: reservationTarget.reservation.id })
+      : await createStandaloneRoomReservation({ ...input, roomId: reservationTarget.id });
+    writeInFlight.current = false;
     if (!isCurrentSession()) return;
+    if (operationVisit !== visit.current) {
+      if (!error && focused.current) await loadDailyAgenda(selectedDateRef.current);
+      return;
+    }
     setSubmittingRoomId(null);
 
     if (error) {
       Alert.alert(
         "Erro ao reservar",
-        "A reserva nao foi criada. Tente novamente em alguns instantes.",
+        error,
       );
       return;
     }
 
     setReservationTarget(null);
-    Alert.alert("Reserva criada", "Sala reservada com sucesso.");
+    Alert.alert("Reserva salva", "Sala reservada com sucesso.");
     await loadDailyAgenda(selectedDateRef.current);
   };
 
   const handleCancelReservation = (reservationId: string) => {
+    const operationVisit = visit.current;
     Alert.alert(
       "Cancelar reserva",
       "Esta acao cancela apenas a sua reserva avulsa desta sala.",
@@ -144,17 +169,23 @@ export default function RoomsScreen() {
           style: "destructive",
           onPress: () => {
             void (async () => {
-              if (!isCurrentSession()) return;
+              if (!isCurrentSession() || operationVisit !== visit.current || writeInFlight.current) return;
+              writeInFlight.current = true;
               setCancellingReservationId(reservationId);
 
               const { error } = await cancelStandaloneRoomReservation(reservationId);
+              writeInFlight.current = false;
               if (!isCurrentSession()) return;
+              if (operationVisit !== visit.current) {
+                if (!error && focused.current) await loadDailyAgenda(selectedDateRef.current);
+                return;
+              }
               setCancellingReservationId(null);
 
               if (error) {
                 Alert.alert(
                   "Erro ao cancelar",
-                  "A reserva nao foi cancelada. Tente novamente em alguns instantes.",
+                  error,
                 );
                 return;
               }
@@ -343,6 +374,7 @@ export default function RoomsScreen() {
               isCancellingReservationId={cancellingReservationId}
               onReserve={() => setReservationTarget({ id: room.id, name: room.name })}
               onCancelReservation={handleCancelReservation}
+              onEditReservation={(reservation) => setReservationTarget({ id: room.id, name: room.name, reservation })}
             />
           ))}
       </ScrollView>
@@ -355,6 +387,7 @@ export default function RoomsScreen() {
         onConfirm={(payload) => {
           if (payload.date && payload.date !== selectedDateRef.current) {
             dailyAgendaRequestIdRef.current++;
+            visit.current++;
             selectedDateRef.current = payload.date;
             setDailyAgendaRooms([]);
             setSelectedDateISO(payload.date);
@@ -367,7 +400,8 @@ export default function RoomsScreen() {
         roomName={reservationTarget?.name ?? null}
         initialDate={selectedDateISO}
         isSaving={reservationTarget != null && submittingRoomId === reservationTarget.id}
-        onClose={() => setReservationTarget(null)}
+        reservation={reservationTarget?.reservation}
+        onClose={() => { if (!writeInFlight.current) setReservationTarget(null); }}
         onSubmit={handleCreateReservation}
       />
     </SafeAreaView>

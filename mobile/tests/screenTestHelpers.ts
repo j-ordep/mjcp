@@ -26,7 +26,7 @@ export function mountScreen(filename: string, modules: Record<string, unknown>, 
       effects.push(() => { previous?.cleanup?.(); hooks[index].cleanup = callback(); });
     }
   };
-  const navigation = { navigate() {}, goBack() {}, dispatch() {}, canGoBack: () => true };
+  const navigation = { navigate() {}, replace() {}, goBack() {}, dispatch() {}, canGoBack: () => true };
   const alerts: any[][] = [];
   const mocks: Record<string, any> = {
     useColors: { useColors: () => colors, useThemeMode: () => "light" },
@@ -46,6 +46,7 @@ export function mountScreen(filename: string, modules: Record<string, unknown>, 
       },
     },
     "@react-navigation/native": {
+      useIsFocused: () => focused,
       useNavigation: () => navigation, useRoute: () => ({ key: "example-route", params, name: path.basename(filename, ".tsx") }),
       useFocusEffect: (callback: () => any) => useEffect(() => focused ? callback() : undefined, [callback, focused]),
       usePreventRemove: (enabled: boolean, callback: (data: any) => void) => { preventRemove = { enabled, callback }; },
@@ -57,6 +58,7 @@ export function mountScreen(filename: string, modules: Record<string, unknown>, 
       Platform: { OS: "android", select: (options: any) => options.android ?? options.native ?? options.default }, Keyboard: { dismiss() {} },
       Alert: { alert: (...args: any[]) => alerts.push(args) },
     },
+    "expo-status-bar": { StatusBar: "StatusBar" },
     "react-native-paper": { Text: "Text", TextInput: "TextInput" },
     text: { Text: "Text" },
     input: { Input: "TextInput" },

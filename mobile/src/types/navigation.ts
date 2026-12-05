@@ -11,6 +11,8 @@ export type MainTabParamList = {
 };
 
 export type RootStackParamList = {
+  MonthlyPlan: { planId: string; occurrenceId?: string };
+  MonthlySwaps: undefined;
   SignIn: undefined;
   SignUp: undefined;
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
@@ -46,6 +48,7 @@ export type RootStackParamList = {
   MusicDetails: {
     songId: string;
   };
+  SongEditor: { songId?: string } | undefined;
   EventSetlist: { eventId: string };
   ManageMinistryMembers:
   | {

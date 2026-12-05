@@ -15,6 +15,7 @@ interface RoomCardProps {
   agenda?: RoomDailyAgendaItem[];
   onReserve?: () => void;
   onCancelReservation?: (reservationId: string) => void;
+  onEditReservation?: (reservation: RoomDailyAgendaItem) => void;
   isReserving?: boolean;
   isCancellingReservationId?: string | null;
   currentUserId?: string | null;
@@ -25,6 +26,7 @@ export default function RoomCard({
   agenda = [],
   onReserve,
   onCancelReservation,
+  onEditReservation,
   isReserving = false,
   isCancellingReservationId = null,
   currentUserId = null,
@@ -150,6 +152,12 @@ export default function RoomCard({
                   </View>
                 ) : null}
 
+                {canCancelReservation && agendaItem && onEditReservation ? (
+                  <TouchableOpacity activeOpacity={0.8} onPress={() => onEditReservation(agendaItem)}
+                    style={{ alignSelf: "flex-start", marginTop: 10 }}>
+                    <Text style={{ fontSize: 12, fontWeight: "700" }}>Editar reserva</Text>
+                  </TouchableOpacity>
+                ) : null}
                 {canCancelReservation && agendaItem ? (
                   <TouchableOpacity
                     activeOpacity={0.8}
