@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { Plus, Search } from "lucide-react-native";
@@ -20,6 +20,7 @@ import { getOwnRoleLabel, getParticipationStatusLabel } from "../../utils/schedu
 import { compareScheduleDatesByFilter, matchesScheduleTimeFilter } from "../../utils/scheduleRules";
 
 export default function ScheduleScreen() {
+  const colors = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile, session } = useAuthStore();
   const { userMinistries, userMinistriesUserId, fetchUserMinistries } = useMinistryStore();
@@ -130,7 +131,7 @@ export default function ScheduleScreen() {
       </View> : <FlatList data={filtered} keyExtractor={(item) => item.id} refreshing={refreshing} onRefresh={() => void load(true)}
         className="flex-1 bg-background" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={{ padding: 20, paddingTop: 16, paddingBottom: 24 }}
-        ListHeaderComponent={filtered.length ? <Text className="mb-3 text-sm font-semibold text-muted-foreground">{timeFilter === "current" ? "Próxima escala" : "Histórico"}</Text> : null}
+        ListHeaderComponent={filtered.length ? <Text className="mb-3 text-sm font-semibold text-muted-foreground">{timeFilter === "current" ? "Próxima escala" : "Histórico"}</Text> : undefined}
         ListEmptyComponent={<Text className="py-6 text-center text-sm text-muted-foreground">{search.trim() || ministryId ? "Nenhuma escala encontrada para os filtros atuais." : mode === "personal" ? "Você não possui escalas neste período." : "Nenhuma escala dos ministérios gerenciados neste período."}</Text>}
         renderItem={({ item, index }) => <View>
           {index === 1 && timeFilter === "current" ? <Text className="mb-3 mt-1 text-sm font-semibold text-muted-foreground">Na sequência</Text> : null}

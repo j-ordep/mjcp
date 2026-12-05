@@ -4,7 +4,7 @@ import { TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 import { cn } from "../../lib/utils";
 import { Text } from "./text";
 import { Label } from "./label";
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 export type InputProps = React.ComponentProps<typeof TextInput> &
   React.RefAttributes<TextInput> & {
     label?: string;
@@ -30,6 +30,7 @@ function Input({
   style,
   ...props
 }: InputProps) {
+  const colors = useColors();
   const [focused, setFocused] = React.useState(false);
   const fieldId = React.useId();
   return (

@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { SelectField } from "../../components/ui/select-field";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -36,6 +36,7 @@ type TeamRoute = {
 };
 
 export default function ManageMinistryMembersScreen() {
+  const colors = useColors();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<TeamRoute>();

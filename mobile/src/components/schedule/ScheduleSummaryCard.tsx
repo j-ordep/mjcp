@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Card } from "../ui/card";
 
@@ -20,6 +20,7 @@ export default function ScheduleSummaryCard({
   participationLabel,
   roleLabel,
 }: ScheduleSummaryCardProps) {
+  const colors = useColors();
   return (
     <Card className="mb-[18px] rounded-[18px] p-3.5">
       <Text style={{ fontWeight: "700", marginBottom: 10 }}>Resumo rapido</Text>

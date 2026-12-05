@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -34,6 +34,7 @@ function pluralizeEvents(count: number) {
 }
 
 export default function EventsScreen() {
+  const colors = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [activeFilter, setActiveFilter] = useState<Filter>("current");
   const [search, setSearch] = useState("");
@@ -188,7 +189,7 @@ export default function EventsScreen() {
         ) : null}
       </View>
     );
-  }, [activeFilter, debouncedSearch, isLoadingAllEvents]);
+  }, [activeFilter, debouncedSearch, isLoadingAllEvents, colors]);
 
   const isInitialLoading = isLoadingAllEvents && allEvents.length === 0;
 

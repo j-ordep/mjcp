@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import ts from "typescript";
+import { colors } from "../src/theme/colors";
 
 // Exercise screen coordination and callbacks without a native renderer.
 // Child components remain elements: this does not verify layout or device behavior.
@@ -28,6 +29,7 @@ export function mountScreen(filename: string, modules: Record<string, unknown>, 
   const navigation = { navigate() {}, goBack() {}, dispatch() {}, canGoBack: () => true };
   const alerts: any[][] = [];
   const mocks: Record<string, any> = {
+    useColors: { useColors: () => colors, useThemeMode: () => "light" },
     react: {
       ...require("react"), useEffect, useMemo,
       useContext: (context: any) => context._currentValue,

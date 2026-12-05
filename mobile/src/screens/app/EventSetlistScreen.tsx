@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { useFocusEffect, useNavigation, usePreventRemove, useRoute, type RouteProp } from "@react-navigation/native";
@@ -28,6 +28,7 @@ function signature(items: DraftSetlistSong[]) {
 }
 
 export default function EventSetlistScreen() {
+  const colors = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { params: { eventId } } = useRoute<RouteProp<RootStackParamList, "EventSetlist">>();
   const { profile, sessionRevision } = useAuthStore();
@@ -186,7 +187,12 @@ export default function EventSetlistScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
       <HeaderSecondary title="Repertório" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} refreshControl={
-        <RefreshControl refreshing={isRefreshing} onRefresh={() => !saving.current && void loadScreen(true)} />
+        <RefreshControl
+          refreshing={isRefreshing}
+          onRefresh={() => {
+            if (!saving.current) void loadScreen(true);
+          }}
+        />
       }>
         {isLoading ? <ActivityIndicator /> : (
           <>

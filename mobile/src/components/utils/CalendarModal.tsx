@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { useEffect, useMemo, useState } from "react";
 import { Modal, TouchableOpacity, View } from "react-native";
@@ -28,6 +28,7 @@ export default function CalendarModal({
   onClose,
   onConfirm,
 }: CalendarModalProps) {
+  const colors = useColors();
   const [selectedDate, setSelectedDate] = useState<string | undefined>(
     initialDate,
   );
@@ -77,7 +78,7 @@ export default function CalendarModal({
       return marks;
     }
     return {};
-  }, [mode, selectedDate, range]);
+  }, [mode, selectedDate, range, colors]);
 
   const canConfirm =
     mode === "single" ? !!selectedDate : !!(range.startDate && range.endDate);
@@ -141,12 +142,14 @@ export default function CalendarModal({
             </TouchableOpacity>
           </View>
           <Calendar
+            key={colors.background}
             markingType={mode === "range" ? "period" : undefined}
             markedDates={markedDates}
             onDayPress={onDayPress}
             theme={{
               calendarBackground: colors.surface,
               dayTextColor: colors.foreground,
+              textDisabledColor: colors.mutedForeground,
               selectedDayTextColor: colors.primaryForeground,
               todayTextColor: colors.primary,
               textSectionTitleColor: colors.mutedForeground,

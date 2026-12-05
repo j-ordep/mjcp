@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Separator } from "../ui/separator";
 import { Text } from "../ui/text";
 import { Edit3, LogOut, X } from "lucide-react-native";
@@ -19,6 +19,7 @@ export default function BottomSheetMenu({
   onEdit,
   onLogout,
 }: BottomSheetMenuProps) {
+  const colors = useColors();
   return (
     <ModalBottomSheet isOpen={isOpen} onClose={onClose} height={220} backdropOpacity={0.3}>
       <TouchableOpacity

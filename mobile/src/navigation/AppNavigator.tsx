@@ -22,14 +22,16 @@ import { useAuthStore } from "../stores/useAuthStore";
 import type { RootStackParamList } from "../types/navigation";
 import { useAuthBootstrap } from "../hooks/useAuthBootstrap";
 import { useNotificationSubscription } from "../hooks/useNotificationSubscription";
-import { colors } from "../theme/colors";
-import { navigationTheme } from "../theme/theme";
+import { useColors, useThemeMode } from "../theme/useColors";
+import { navigationThemes } from "../theme/theme";
 
 export type { RootStackParamList, EventDetailsScreenProps, CreateEventScreenProps } from "../types/navigation";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function AppNavigator() {
+  const colors = useColors();
+  const mode = useThemeMode();
   const { session, isLoading, sessionRevision } = useAuthStore();
   useAuthBootstrap();
   useNotificationSubscription(session?.user?.id, sessionRevision);
@@ -50,7 +52,7 @@ export default function AppNavigator() {
   }
 
   return (
-    <NavigationContainer key={sessionRevision} theme={navigationTheme}>
+    <NavigationContainer key={sessionRevision} theme={navigationThemes[mode]}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!session ? (
           <>

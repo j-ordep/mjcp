@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -39,6 +39,7 @@ export default function MyScheduleParticipationCard({
   assignments,
   onChanged,
 }: Props) {
+  const colors = useColors();
   const { session, sessionRevision } = useAuthStore();
   const [isConfirmingPresence, setIsConfirmingPresence] = useState(false);
   const [isSavingSwapRequest, setIsSavingSwapRequest] = useState(false);

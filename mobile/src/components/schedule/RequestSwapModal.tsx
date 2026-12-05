@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Textarea } from "../ui/textarea";
 import { X } from "lucide-react-native";
@@ -49,6 +49,7 @@ export default function RequestSwapModal({
   onChangeReason,
   onSubmit,
 }: RequestSwapModalProps) {
+  const colors = useColors();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView

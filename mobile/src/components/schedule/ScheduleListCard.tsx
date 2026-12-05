@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { ChevronRight } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
 import { formatDateShort, formatDateTime, formatTime } from "../../utils/formatDate";
@@ -25,6 +25,7 @@ export default function ScheduleListCard({
   featured = false,
   onPress,
 }: ScheduleListCardProps) {
+  const colors = useColors();
   const roleDescription = roleLabel.trim() ? roleLabel : "Consultar equipe";
   const participationTone = participationLabel === "Pendente"
     ? "bg-warning-muted text-warning"

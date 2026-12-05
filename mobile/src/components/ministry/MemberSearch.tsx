@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Input } from "../ui/input";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -28,6 +28,7 @@ export default function MemberSearch({
   canOperate,
   onSelect,
 }: Props) {
+  const colors = useColors();
   const { sessionRevision } = useAuthStore();
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);

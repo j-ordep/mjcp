@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { Eye, EyeOff } from "lucide-react-native";
@@ -17,6 +17,7 @@ import DefaultButton from "../../components/button/DefaultButton";
 import { signUp } from "../../services/authService";
 
 export default function SignUp({ navigation }) {
+  const colors = useColors();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import ts from "typescript";
+import { colors } from "../src/theme/colors";
 
 // Exercise the navigator effects without loading React Native in Node.
 // Supabase awaits auth callbacks while holding its session lock.
@@ -41,7 +42,8 @@ function mountNavigator(options: {
     "@react-navigation/native-stack": { createNativeStackNavigator: () => ({ Navigator: "Stack", Screen: "Screen" }) },
     "react-native": { View: () => null, ActivityIndicator: () => null },
     // Visual provider configuration must not load native Paper in this Node harness.
-    theme: { navigationTheme: {} },
+    theme: { navigationThemes: { light: {}, dark: {} } },
+    useColors: { useColors: () => colors, useThemeMode: () => "light" },
     useAuthStore: { useAuthStore: authStore },
     useEventStore: { useEventStore: { getState: () => ({ clearEvents: () => resets.events++ }) } },
     useMinistryStore: { useMinistryStore: { getState: () => ({ clearMinistries: () => resets.ministries++ }) } },

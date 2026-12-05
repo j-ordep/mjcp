@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -21,6 +21,7 @@ const FILTERS: { key: SwapRequestFilter; label: string }[] = [
 ];
 
 export default function SwapRequestsScreen() {
+  const colors = useColors();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const userId = useAuthStore((state) => state.session?.user.id);
   const [filter, setFilter] = useState<SwapRequestFilter>("mine");

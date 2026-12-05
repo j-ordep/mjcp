@@ -1,7 +1,7 @@
 import { ActivityIndicator } from "react-native";
 import { Text } from "../ui/text";
 import { Button } from "../ui/button";
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 
 interface ButtonProps {
   children: string;
@@ -18,6 +18,7 @@ export default function DefaultButton({
   isLoading = false,
   disabled = false,
 }: ButtonProps) {
+  const colors = useColors();
 
   const baseClass = "h-auto rounded-xl border py-3 justify-center items-center w-full min-h-12";
   const variants = {

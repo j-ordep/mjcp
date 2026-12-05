@@ -1,7 +1,30 @@
+const { platformSelect } = require('nativewind/theme');
+const palettes = require('./src/theme/palette.json');
+
+function paletteVariables(palette) {
+  const tokens = {
+    ...palette,
+    card: palette.surface,
+    cardForeground: palette.foreground,
+    popover: palette.surface,
+    popoverForeground: palette.foreground,
+    ring: palette.primary,
+    accent: palette.secondary,
+    accentForeground: palette.secondaryForeground,
+    destructiveForeground: palette.primaryForeground,
+  };
+  return Object.fromEntries(
+    Object.entries(tokens).filter(([, value]) => value.startsWith('#')).map(([name, value]) => [
+      '--' + name.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase()),
+      value.slice(1).match(/../g).map((channel) => parseInt(channel, 16)).join(' '),
+    ]),
+  );
+}
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   // NOTE: Update this to include the paths to all files that contain Nativewind classes.
-  darkMode: "class",
+  darkMode: "media",
   content: [
     "./App.tsx",
     "./components/**/*.{js,jsx,ts,tsx}",
@@ -11,22 +34,31 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      fontFamily: {
+        sans: platformSelect({ android: 'sans-serif', ios: "'system font'", default: 'system-ui' }),
+      },
       colors: {
-        background: 'hsl(var(--background))', foreground: 'hsl(var(--foreground))',
-        border: 'hsl(var(--border))', input: 'hsl(var(--input))', ring: 'hsl(var(--ring))',
-        primary: { DEFAULT: 'hsl(var(--primary))', foreground: 'hsl(var(--primary-foreground))', pressed: 'hsl(var(--primary-pressed))', border: 'hsl(var(--primary-border))' },
-        'inverse-muted': 'hsl(var(--inverse-muted))',
-        disabled: 'hsl(var(--disabled))',
-        secondary: { DEFAULT: 'hsl(var(--secondary))', foreground: 'hsl(var(--secondary-foreground))' },
-        muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
-        accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
-        popover: { DEFAULT: 'hsl(var(--popover))', foreground: 'hsl(var(--popover-foreground))' },
-        card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
-        destructive: { DEFAULT: 'hsl(var(--destructive))', foreground: 'hsl(var(--destructive-foreground))', muted: 'hsl(var(--destructive-muted))', border: 'hsl(var(--destructive-border))' },
-        success: { DEFAULT: 'hsl(var(--success))', muted: 'hsl(var(--success-muted))' },
-        warning: { DEFAULT: 'hsl(var(--warning))', muted: 'hsl(var(--warning-muted))' },
+        background: 'rgb(var(--background) / <alpha-value>)', foreground: 'rgb(var(--foreground) / <alpha-value>)',
+        border: 'rgb(var(--border) / <alpha-value>)', input: 'rgb(var(--input) / <alpha-value>)', ring: 'rgb(var(--ring) / <alpha-value>)',
+        primary: { DEFAULT: 'rgb(var(--primary) / <alpha-value>)', foreground: 'rgb(var(--primary-foreground) / <alpha-value>)', pressed: 'rgb(var(--primary-pressed) / <alpha-value>)', border: 'rgb(var(--primary-border) / <alpha-value>)' },
+        'inverse-muted': 'rgb(var(--inverse-muted) / <alpha-value>)',
+        disabled: 'rgb(var(--disabled) / <alpha-value>)',
+        secondary: { DEFAULT: 'rgb(var(--secondary) / <alpha-value>)', foreground: 'rgb(var(--secondary-foreground) / <alpha-value>)' },
+        muted: { DEFAULT: 'rgb(var(--muted) / <alpha-value>)', foreground: 'rgb(var(--muted-foreground) / <alpha-value>)' },
+        accent: { DEFAULT: 'rgb(var(--accent) / <alpha-value>)', foreground: 'rgb(var(--accent-foreground) / <alpha-value>)' },
+        popover: { DEFAULT: 'rgb(var(--popover) / <alpha-value>)', foreground: 'rgb(var(--popover-foreground) / <alpha-value>)' },
+        card: { DEFAULT: 'rgb(var(--card) / <alpha-value>)', foreground: 'rgb(var(--card-foreground) / <alpha-value>)' },
+        destructive: { DEFAULT: 'rgb(var(--destructive) / <alpha-value>)', foreground: 'rgb(var(--destructive-foreground) / <alpha-value>)', muted: 'rgb(var(--destructive-muted) / <alpha-value>)', border: 'rgb(var(--destructive-border) / <alpha-value>)' },
+        success: { DEFAULT: 'rgb(var(--success) / <alpha-value>)', muted: 'rgb(var(--success-muted) / <alpha-value>)' },
+        warning: { DEFAULT: 'rgb(var(--warning) / <alpha-value>)', muted: 'rgb(var(--warning-muted) / <alpha-value>)' },
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    ({ addBase }) => addBase({
+      ':root': paletteVariables(palettes.light),
+      '@media (prefers-color-scheme: dark)': { ':root': paletteVariables(palettes.dark) },
+    }),
+  ],
 }

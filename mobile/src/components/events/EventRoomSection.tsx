@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { useCallback, useRef, useState } from "react";
 import { TouchableOpacity as RNTouchableOpacity, View } from "react-native";
@@ -74,6 +74,7 @@ export default function EventRoomSection({
   eventId,
   onSelectionChange,
 }: Props) {
+  const colors = useColors();
   const { sessionRevision } = useAuthStore();
   const [rooms, setRooms] = useState<RoomAvailability[]>([]);
   const [isLoadingRooms, setIsLoadingRooms] = useState(false);

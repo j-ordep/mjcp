@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Check, SlidersHorizontal, X } from "lucide-react-native";
 import { useState } from "react";
@@ -18,6 +18,7 @@ export default function ScheduleMinistryFilter({
   selectedId,
   onSelect,
 }: ScheduleMinistryFilterProps) {
+  const colors = useColors();
   const [isOpen, setIsOpen] = useState(false);
   const selected = ministries.find((ministry) => ministry.id === selectedId);
   const label = selected ? `Ministério: ${selected.name}` : "Filtrar ministério";

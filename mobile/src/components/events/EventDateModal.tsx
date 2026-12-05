@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { Checkbox } from "../ui/checkbox";
 import { Button } from "../ui/button";
@@ -22,6 +22,7 @@ export default function EventDateModal({
   showCalendar, setShowCalendar, isEdit, isMultipleDateSelectionEnabled,
   handleToggleMultipleDates, onDayPress, selectedDays,
 }: Props) {
+  const colors = useColors();
   const selectedDateKeys = Object.keys(selectedDays);
   return (
     <Modal
@@ -110,10 +111,14 @@ export default function EventDateModal({
 
           <Calendar
             onDayPress={onDayPress}
-            markedDates={selectedDays}
+            key={colors.background}
+            markedDates={Object.fromEntries(Object.entries(selectedDays).map(([date, mark]) => [
+              date, { ...mark, selectedColor: colors.primary, selectedTextColor: colors.primaryForeground },
+            ]))}
             theme={{
               calendarBackground: colors.surface,
               dayTextColor: colors.foreground,
+              textDisabledColor: colors.mutedForeground,
               selectedDayTextColor: colors.primaryForeground,
               textSectionTitleColor: colors.mutedForeground,
               selectedDayBackgroundColor: colors.primary,

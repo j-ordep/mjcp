@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { TouchableOpacity, View } from "react-native";
 
@@ -20,6 +20,7 @@ export default function NextEventSetlistCard({
   onOpenSong,
   onOpenSetlist,
 }: Props) {
+  const colors = useColors();
   return (
     <View
       style={{

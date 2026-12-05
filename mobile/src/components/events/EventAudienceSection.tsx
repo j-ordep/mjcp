@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Separator } from "../ui/separator";
 import { Text } from "../ui/text";
 import { Input } from "../ui/input";
@@ -37,6 +37,7 @@ export default function EventAudienceSection({
   onSectionLayout,
   onSearchFocus,
 }: Props) {
+  const colors = useColors();
   const { sessionRevision } = useAuthStore();
   const [audienceSearch, setAudienceSearch] = useState("");
   const [audienceResults, setAudienceResults] = useState<SearchableProfile[]>(

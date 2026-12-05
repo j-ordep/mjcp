@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../ui/text";
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
@@ -44,6 +44,7 @@ export default function MemberEditor({
   onClose,
   onBusyChange,
 }: Props) {
+  const colors = useColors();
   const { session, profile, sessionRevision } = useAuthStore();
   const { fetchUserMinistries } = useMinistryStore();
   const userId = session?.user.id;

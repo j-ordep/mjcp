@@ -1,4 +1,4 @@
-import { colors } from "../../theme/colors";
+import { useColors } from "../../theme/useColors";
 import { Text } from "../../components/ui/text";
 import { Input } from "../../components/ui/input";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -45,6 +45,7 @@ function getRoleLabel(role: EventPermissionProfile["role"]) {
 }
 
 export default function ManageEventPermissionsScreen({ navigation }: Props) {
+  const colors = useColors();
   const { profile } = useAuthStore();
   const isAdmin = profile?.role === "admin";
   const requestIdRef = useRef(0);
