@@ -61,9 +61,11 @@ node node_modules/typescript/bin/tsc -p tsconfig.test.json --outDir .expo/verifi
 node --test .expo/verification-tests/tests/*.test.js
 ```
 
-Os testes Node usam mocks; os helpers de telas não renderizam os filhos nativos.
+Os testes de tela usam mocks; os helpers não renderizam os filhos nativos.
 Teste componentes extraídos diretamente e confira os callbacks no pai. Testes legados
 por evento não comprovam o fluxo mensal. Não introduza framework apenas para uma extração.
+`selectValue.test.ts` verifica avisos de propriedades HTML com React DOM/Radix reais;
+essa renderização não comprova interação no navegador ou em dispositivo.
 
 No dispositivo e no Expo Web, verifique o fluxo alterado com dados fictícios: caminho feliz,
 carregamento, vazio, erro/repetição, rede lenta, sair/voltar e troca de conta. Para UI,
@@ -95,7 +97,7 @@ somente para quem gerencia ministérios.
 Não há ação de recarregamento na tela normal. **Atualizar dados** aparece somente em
 caso de erro; se houver edições não salvas, pede confirmação antes de descartá-las.
 
-Verificação local desta alteração: 437 testes, TypeScript e exports iOS/Android/web.
+Verificação local desta alteração: 439 testes, TypeScript e exports iOS/Android/web.
 A conferência visual e com dispositivo físico permanece pendente no TASKS.
 
 ## Banco e integração

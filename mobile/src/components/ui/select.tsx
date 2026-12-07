@@ -24,6 +24,8 @@ const SelectGroup = SelectPrimitive.Group;
 function SelectValue({
   ref,
   className,
+  numberOfLines,
+  ellipsizeMode,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value> & {
   className?: string;
@@ -38,6 +40,7 @@ function SelectValue({
         className,
       )}
       {...props}
+      {...(Platform.OS === "web" ? {} : { numberOfLines, ellipsizeMode })}
     />
   );
 }

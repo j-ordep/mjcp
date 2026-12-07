@@ -131,6 +131,9 @@ navegação recebem os mesmos temas em `theme.ts`. A aparência acompanha o sist
   `fieldClassName` estiliza a caixa e `style` o campo nativo. Busca usa placeholder/ícone
   `left`, sem outra caixa. Select em modal nativo precisa de PortalHost local; consulte
   `RoomReservationModal` antes de alterar posicionamento/fechamento.
+- `SelectValue` adapta propriedades por plataforma: `numberOfLines`/`ellipsizeMode`
+  seguem para o texto nativo e não para o `span` HTML do Radix no web. Preserve as classes
+  de truncamento e faça a adaptação na primitiva compartilhada.
 - Cada tela deve ter ação principal clara e estados de carregamento, vazio, erro e sucesso
   recuperável. Em `Pressable` com NativeWind v4, use estilos estáticos e modificadores
   `active:`; callbacks em `style` podem perder suas declarações no runtime nativo.
