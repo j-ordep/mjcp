@@ -1,28 +1,32 @@
 # MJCP
 
-Organização das equipes e escalas de serviço da igreja.
+Aplicativo para organizar equipes e escalas de serviço da igreja: planejamento mensal,
+confirmações, trocas, indisponibilidades, reservas de salas e músicas.
 
-O MJCP ajuda líderes a organizar seus ministérios e integrantes a acompanhar quando e em qual função vão servir. O aplicativo reúne escalas, confirmações, trocas, reservas de salas e repertórios.
+O desenvolvimento atende inicialmente uma igreja. O objetivo é publicar o aplicativo e
+evoluir para um SaaS para várias igrejas. O modelo atual ainda não oferece isolamento
+entre organizações; publicação e operação comercial dependem de validações próprias.
 
-O projeto está em desenvolvimento, voltado inicialmente ao uso interno de uma igreja.
+## Estrutura e direção
 
-## No aplicativo
+| Pasta | Papel |
+| --- | --- |
+| [mobile](mobile/README.md) | Aplicativo Expo/React Native; usa Supabase para autenticação e dados. |
+| [api](api/README.md) | API Fastify/TypeScript em desenvolvimento; integração HTTP com o mobile adiada. |
+| `backend-legacy`, `web` | Implementações anteriores; consultar antes de reutilizar, sem assumir contratos atuais. |
 
-- **Escalas e equipes:** acompanhar as próprias participações e organizar integrantes e funções por ministério.
-- **Confirmações e trocas:** confirmar participação, solicitar substituição e assumir trocas disponíveis.
-- **Indisponibilidade:** informar os dias em que não poderá servir.
-- **Salas:** consultar a agenda dos espaços e gerenciar reservas.
-- **Músicas:** consultar o catálogo e organizar repertórios com os tons de cada execução.
-- **Notificações:** acompanhar os avisos dentro do aplicativo.
-
-## Evolução do aplicativo
-
-Está planejada a criação da escala mensal: o líder prepara o mês em rascunho, distribui pessoas e funções por data e publica o conjunto para a equipe.
-
-Modelos reutilizáveis de agenda e equipe, além de visualizações diária, semanal e mensal das mesmas escalas, também fazem parte dessa evolução.
+A evolução deve preservar um aplicativo modular e simples: interface consistente,
+responsabilidades claras, contratos tipados e garantias de acesso e concorrência no
+backend. A [direção arquitetural do mobile](mobile/docs/CONTEXT.md#direção-arquitetural)
+orienta essas decisões e os limites da preparação para SaaS.
 
 ## Documentação
 
-- [Aplicativo mobile](mobile/README.md): execução e manutenção do aplicativo.
-- [API](api/README.md): desenvolvimento e execução do servidor.
-- [Regras do produto](api/docs/REGRAS_DE_NEGOCIO.md): comportamento dos fluxos.
+- [README mobile](mobile/README.md): instalação, execução e verificações.
+- [AGENTS mobile](mobile/AGENTS.md): como o agente deve trabalhar e revisar mudanças.
+- [Contexto e arquitetura](mobile/docs/CONTEXT.md): estado atual, responsabilidades e evolução.
+- [Backlog mobile](mobile/docs/TASKS.md): trabalho pendente e critérios de conclusão.
+- [Regras de negócio](api/docs/REGRAS_DE_NEGOCIO.md): referência compartilhada do produto.
+
+Código e migrations comprovam implementação; o estado de ambientes e a prontidão para
+publicação precisam de verificação específica. Planos no backlog não comprovam entrega.

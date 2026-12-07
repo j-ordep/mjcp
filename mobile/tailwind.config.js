@@ -46,6 +46,8 @@ module.exports = {
         background: 'rgb(var(--background) / <alpha-value>)', foreground: 'rgb(var(--foreground) / <alpha-value>)',
         border: 'rgb(var(--border) / <alpha-value>)', input: 'rgb(var(--input) / <alpha-value>)', ring: 'rgb(var(--ring) / <alpha-value>)',
         primary: { DEFAULT: 'rgb(var(--primary) / <alpha-value>)', foreground: 'rgb(var(--primary-foreground) / <alpha-value>)', pressed: 'rgb(var(--primary-pressed) / <alpha-value>)', border: 'rgb(var(--primary-border) / <alpha-value>)' },
+        highlight: { DEFAULT: 'rgb(var(--highlight) / <alpha-value>)', foreground: 'rgb(var(--highlight-foreground) / <alpha-value>)', pressed: 'rgb(var(--highlight-pressed) / <alpha-value>)' },
+        ink: { DEFAULT: 'rgb(var(--ink) / <alpha-value>)', foreground: 'rgb(var(--ink-foreground) / <alpha-value>)', muted: 'rgb(var(--ink-muted) / <alpha-value>)' },
         'inverse-muted': 'rgb(var(--inverse-muted) / <alpha-value>)',
         disabled: 'rgb(var(--disabled) / <alpha-value>)',
         secondary: { DEFAULT: 'rgb(var(--secondary) / <alpha-value>)', foreground: 'rgb(var(--secondary-foreground) / <alpha-value>)' },

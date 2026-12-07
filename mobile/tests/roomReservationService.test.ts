@@ -4,6 +4,28 @@ import { loadServiceModule } from "./serviceTestHelpers";
 
 type RoomReservationService = typeof import("../src/services/roomReservationService");
 
+test("room agenda rejects impossible civil dates without querying the backend", async () => {
+  const service = loadServiceModule<RoomReservationService>("../src/services/roomReservationService", {
+    from: () => { throw new Error("Unexpected query"); },
+  });
+  for (const date of ["2026-02-30", "2026-13-01", "not-a-date", "2026-1-1"]) {
+    assert.equal((await service.getRoomsDailyAgenda(date)).error, "Data inválida.");
+  }
+});
+
+test("room creation rejects missing or oversized purpose before authentication or insert", async () => {
+  const service = loadServiceModule<RoomReservationService>("../src/services/roomReservationService", {});
+  for (const title of ["   ", "x".repeat(201)]) {
+    const result = await service.createStandaloneRoomReservation({
+      roomId: "room-1", title, category: "geral",
+      startAt: "2099-01-01T10:00:00Z", endAt: "2099-01-01T11:00:00Z",
+    });
+    assert.equal(result.error, "Informe um título de até 200 caracteres.");
+  }
+  assert.equal(service.mapRoomReservationConflictMessage({ code: "23P01", message: "localized constraint error" }),
+    "Esta sala já está reservada para esse horário.");
+});
+
 type MockResponse = {
   data?: unknown;
   error?: { message: string } | null;
@@ -240,6 +262,22 @@ function createCancelReservationMock(config: {
   };
 }
 
+test("reservation edits target only the owner's active row and preserve server conflicts", async () => {
+  const { calls, supabaseMock } = createCancelReservationMock({
+    authUserId: "user-1", reservationResponse: {},
+    updateResponse: { error: { message: 'violates exclusion constraint "room_reservations_no_overlap"' } },
+  });
+  const service = loadServiceModule<RoomReservationService>("../src/services/roomReservationService", supabaseMock);
+  const result = await service.updateStandaloneRoomReservation({
+    reservationId: "reservation-1", title: " Reunião ", category: "reunião",
+    startAt: "2099-01-01T10:00:00Z", endAt: "2099-01-02T11:00:00Z",
+  });
+  assert.equal(result.error, "Esta sala já está reservada para esse horário.");
+  assert.deepEqual(calls.eqs, [["id", "reservation-1"], ["reserved_by", "user-1"], ["status", "active"]]);
+  assert.deepEqual(calls.updates[0], [{ purpose: "Reunião", category: "reunião",
+    start_at: "2099-01-01T10:00:00.000Z", end_at: "2099-01-02T11:00:00.000Z" }]);
+});
+
 test("getRoomsForWindow returns room availability with overlapping reservation summary", async () => {
   const { calls, supabaseMock } = createRoomsWindowMock({
     rooms: [{ id: "room-1", name: "Sala 1", capacity: 20, description: null }],
@@ -433,7 +471,6 @@ test("createStandaloneRoomReservation includes the current user and maps overlap
 
   assert.deepEqual(calls.inserts[0], [[{
     room_id: "room-1",
-    event_id: null,
     reserved_by: "user-1",
     purpose: "Reunião do louvor",
     category: "reunião",

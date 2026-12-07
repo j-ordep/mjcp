@@ -1,12 +1,16 @@
 # MJCP Mobile
 
-Aplicativo interno para organizar o serviço das equipes da igreja.
-Comportamento atual em [CONTEXT](docs/CONTEXT.md); ajustes do cliente em [TASKS](docs/TASKS.md).
-Regras do produto e trabalho da API ficam na [documentação do backend](../api/README.md).
+Cliente Expo/React Native do MJCP, inicialmente para uma igreja e com evolução prevista
+para SaaS. O mobile usa Supabase; a integração HTTP com Fastify está adiada.
+
+- [CONTEXT](docs/CONTEXT.md): estado atual, arquitetura e padrão visual.
+- [AGENTS](AGENTS.md): orientações para trabalhar no projeto.
+- [TASKS](docs/TASKS.md): backlog e validações pendentes.
+- [Regras de negócio](../api/docs/REGRAS_DE_NEGOCIO.md): referência do produto.
 
 ## Executar
 
-Use Node.js 22.13 ou posterior na série 22 e npm. Na pasta `mobile`:
+Use Node.js 22.13 ou posterior na série 22 e npm. Dentro de `mobile`:
 
 ```sh
 npm ci
@@ -15,143 +19,115 @@ npm ci
 Copie `.env.example` para `.env` e configure somente credenciais públicas:
 
 ```env
-EXPO_PUBLIC_SUPABASE_URL=https://******.supabase.co
-EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=******
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ```
 
-O mobile continua no Supabase para login e acesso a dados. O banco remoto segue o schema
-da API, com planos mensais e ocorrências por data. A integração HTTP com o Fastify fica para
-depois. As telas que consultam os contratos antigos ainda precisam ser adaptadas.
-A view de compatibilidade `profiles` mantém a leitura do próprio perfil para o login.
-Para a prévia mensal, o cliente também pode ler os próprios vínculos e ministérios;
-admin consulta todos os ministérios. Não há permissão de escrita, gravação de planos
-ou publicação. Os demais dados estão protegidos contra acesso direto do cliente.
-O comportamento e os limites atuais ficam em [CONTEXT](docs/CONTEXT.md).
-Credenciais administrativas e do banco ficam fora do aplicativo e do repositório.
+Credenciais administrativas e do banco ficam fora do app e do repositório.
+Sem configuração válida, o aplicativo mostra erro. Versões em [package.json](package.json).
 
 ```sh
 npm start
 ```
 
 Também existem `npm run android`, `npm run ios` e `npm run web`; simulador iOS exige macOS.
-O Expo Go e a versão web aguardam a restauração da sessão e mostram o login quando não há
-sessão válida, tanto em desenvolvimento quanto em produção. Após entrar, abrem em Escalas;
-ao sair da conta, retornam ao login.
-As versões estão em [package.json](package.json). Sem configuração válida, o app mostra erro.
-
-Em **Escalas → Criar escala**, admin e líderes podem experimentar a montagem mensal:
-escolher o ministério (fixo quando há uma única opção), navegar até o mês desejado,
-marcar datas ou dias da semana e abrir a prévia de ocorrências com horário opcional.
-Essa prévia permanece apenas na tela e é descartada ao sair. A listagem e a edição
-antigas continuam pendentes de adaptação; a prévia não depende delas nem da API.
-
-Use uma versão do Expo Go compatível com o SDK 58. Após atualizar o SDK, encerre
-o servidor anterior, inicie novamente e escaneie o novo QR Code.
-Tente `npx expo start --go --clear`. Para conectar por túnel com Bun instalado:
+Use Expo Go compatível com o SDK 58. Após atualizar o SDK, encerre o servidor anterior,
+inicie novamente e escaneie o novo QR Code. Para limpar cache ou usar túnel:
 
 ```sh
-bunx expo start --tunnel
+npx expo start --go --clear
 ```
 
-`@expo/ngrok` está nas dependências de desenvolvimento e é instalado por `npm ci`.
-O túnel exige internet no computador e no celular; use o QR Code exibido pelo Expo.
+```sh
+npx expo start --tunnel
+```
 
-## Componentes de interface
+`@expo/ngrok` é instalado por `npm ci`. O túnel exige internet no computador e no celular.
+Sem sessão, o app abre o login; após entrar, abre Escalas. Logout retorna ao login.
 
-Textos, campos e controles de formulário ficam em `src/components/ui`, com código local
-adaptado do [React Native Reusables](https://reactnativereusables.com/) e licença MIT preservada.
-Use `Text`, `Input`, `Textarea`, `SelectField`, `Button`, `Checkbox`, `Switch` e `Separator`.
-`Input` aceita rótulo, erro, ajuda e ícones; `containerStyle` controla espaçamento externo,
-`fieldClassName` aplica fundo/borda à caixa (sem pintar o rótulo) e `style` estiliza o campo nativo.
-Buscas usam placeholder e ícone em `left`, sem outra caixa externa. Refs e callbacks nativos
-continuam disponíveis.
-
-O app segue a aparência clara ou escura do sistema. A tipografia usa Arial no iOS e no Expo Web
-e sans-serif no Android, definida em `src/theme/fontFamilies.json` para NativeWind, Paper e navegação.
-As paletas em preto, branco e cinza ficam em `src/theme/palette.json`. Os estilos nativos, ícones,
-Paper e navegação usam essas cores, e `tailwind.config.js` gera os mesmos tokens para NativeWind 4.
-Use tokens semânticos (`bg-background`, `bg-card`, `text-foreground`, `bg-primary`,
-`text-muted-foreground`, `border-border`) em vez de cores por tela.
-Erros, avisos e confirmações usam texto e ícones para comunicar o estado.
-`Card` padroniza superfícies e `Badge` apresenta metadados/situações. Reutilize-os quando houver
-esse papel visual, mantendo ações e estado no componente do fluxo. `DefaultButton` mantém a
-API existente sobre `Button`; ambos permitem rótulos em múltiplas linhas e altura mínima de toque.
-Seletores em modais nativos precisam de um PortalHost local e ajuste de posicionamento;
-`RoomReservationModal` contém o exemplo. Buscas e seleções múltiplas mantêm seus componentes.
-Paper permanece nos cartões, avatares, chips e modal de notificações ainda utilizados.
-
-## Validar alterações
+## Verificar mudanças
 
 ```sh
 npx tsc --noEmit
 npm test
 ```
 
-Se a saída `.tests-dist` estiver bloqueada por permissões, use uma pasta nova dentro de `.expo`
-(ignorada pelo Git), sem alterar permissões dos arquivos:
+Para testes específicos, execute `npm run test:build` e use
+`node --test .tests-dist/tests/nome.test.js`. Se a saída estiver bloqueada por permissões,
+escolha uma pasta nova dentro de `.expo`, ignorada pelo Git, sem alterar permissões:
 
 ```sh
 node node_modules/typescript/bin/tsc -p tsconfig.test.json --outDir .expo/verification-tests
 node --test .expo/verification-tests/tests/*.test.js
 ```
 
-Os testes de coordenação de telas não renderizam componentes nativos. No celular, confira
-login e troca de conta, Minhas/Gerenciadas, criação/montagem/confirmação, trocas e histórico,
-notificações, indisponibilidade, repertório, reservas, Equipe e Perfil/logout. Repita os fluxos
-com rede lenta, erro e retorno à tela; confira teclado, cabeçalhos e modais.
-Os testes de repertório ainda cobrem o código antigo por evento; não comprovam integração com o schema mensal.
-Falhas parciais de edição de integrante/capabilities exigem conferir o estado relido antes de repetir.
+Os testes de tela usam mocks; os helpers não renderizam os filhos nativos.
+Teste componentes extraídos diretamente e confira os callbacks no pai. Testes legados
+por evento não comprovam o fluxo mensal. Não introduza framework apenas para uma extração.
+`selectValue.test.ts` verifica avisos de propriedades HTML com React DOM/Radix reais;
+essa renderização não comprova interação no navegador ou em dispositivo.
 
-Os testes Node usam mocks e dados fictícios. Também confira os fluxos afetados no celular
-e as permissões no banco. Compilar ou passar testes locais não confirma o ambiente remoto.
+No dispositivo e no Expo Web, verifique o fluxo alterado com dados fictícios: caminho feliz,
+carregamento, vazio, erro/repetição, rede lenta, sair/voltar e troca de conta. Para UI,
+inclua temas claro/escuro, fonte ampliada, nomes longos, teclado, área segura e modais
+(X, toque fora e Voltar; selects devem fechar antes do modal pai).
 
-## Operação do banco atual
+Para escalas, confira criar/reabrir rascunho, montar/copiar equipe, publicar, confirmar,
+trocar, histórico e abrir notificações. Uma edição desatualizada deve exigir recarregar,
+preservando o trabalho até o descarte. A matriz de pendências fica em [TASKS](docs/TASKS.md).
 
-As migrations locais registram a evolução do schema. A migration
-`20261116031253_align_api_daily_schema` foi aplicada ao remoto em 2026-11-16 e alinha
-as tabelas ao schema da API. Ela mantém contas e catálogos e reinicia o histórico de teste
-de eventos, escalas, trocas e avisos, com autorização do responsável.
-Com Supabase CLI instalado, selecione o ambiente correto:
+## Percurso de escalas (opção A)
+
+A principal destaca a próxima participação própria e oferece Minhas, Ministérios e
+Rascunhos, filtros de período e atalhos para trocas/indisponibilidade. Criar aparece
+somente para quem gerencia ministérios.
+
+1. Em **Criar escala**, uma única área aparece como **Escala de Louvor** (com o nome
+   real do ministério), sem seletor. Quem gerencia várias áreas escolhe o ministério.
+   Marque os dias no calendário ou use **Selecionar todos os domingos**; outros dias e
+   exceções são ajustados tocando nas datas. **Montar equipes** salva um rascunho privado
+   e abre a etapa seguinte; a equipe ainda não é notificada.
+2. Em **Equipes**, monte um dia por vez, busque integrantes e suas funções habilitadas.
+   Copiar equipe pede confirmação; título, horário e observações são opcionais.
+3. **Ir para revisão/Revisar escala** salva as alterações antes de mostrar o resumo,
+   incluindo avisos por data. **Publicar escala** pede confirmação e usa a revisão atual.
+4. **Rascunho** no cabeçalho salva e sai. Retome pela aba Rascunhos. Publicadas abrem
+   no dia escolhido; **Editar equipe e detalhes** habilita edição explícita daquele dia.
+
+Não há ação de recarregamento na tela normal. **Atualizar dados** aparece somente em
+caso de erro; se houver edições não salvas, pede confirmação antes de descartá-las.
+
+Verificação local desta alteração: 439 testes, TypeScript e exports iOS/Android/web.
+A conferência visual e com dispositivo físico permanece pendente no TASKS.
+
+## Banco e integração
+
+As [migrations](supabase/migrations) registram o contrato Supabase. Confira o ambiente,
+a versão da CLI e a ajuda dos comandos antes de operar; opções de destino variam por versão:
 
 ```sh
-supabase login
-supabase link --project-ref YOUR_SUPABASE_PROJECT_REF
-supabase migration list
-supabase db push --dry-run
+supabase --version
+supabase migration list --help
+supabase db push --help
 ```
 
-Revise a lista antes de `supabase db push`. `--dry-run` lista o que seria aplicado sem aplicar,
-conforme a [referência do CLI](https://supabase.com/docs/reference/cli/supabase-db-push).
-Não use reset remoto nem reparo de histórico automaticamente. Preserve migrations já aplicadas.
+Confira o histórico aplicado e faça a simulação de envio (`--dry-run`, quando suportado)
+para o destino escolhido antes de aplicar migrations. Preserve migrations já aplicadas.
+Não use reset remoto nem reparo de histórico automaticamente. Confirme os comandos na
+[referência da CLI](https://supabase.com/docs/reference/cli/introduction).
 
-`npm test` não executa operações no banco. Ao adaptar um fluxo para o Supabase atual,
-verifique com dados fictícios as permissões por papel e vínculo, além das regras de gravação.
-O acesso direto pelo SDK atualmente se limita ao próprio perfil, vínculos e ministérios autorizados.
+As suítes SQL usam usuários fictícios e transação revertida:
 
-Para conferir histórico e integridade sem exportar dados pessoais:
+| Arquivo | Cobertura |
+| --- | --- |
+| [rooms_and_music.sql](supabase/tests/rooms_and_music.sql) | Papéis, reservas próprias, sobreposição, cancelamento, intervalos consecutivos e catálogo. |
+| [monthly_schedules.sql](supabase/tests/monthly_schedules.sql) | Rascunhos, publicação, conflitos, histórico, confirmação, trocas, notificações e revisão de edição. |
 
-```sql
-select version from supabase_migrations.schema_migrations order by version;
+Execute em ambiente de desenvolvimento como dono do banco; os scripts precisam criar
+usuários temporários do Auth. `npm test` não executa essas suítes. Testes sequenciais não
+comprovam concorrência entre conexões nem virada do dia durante espera por trava.
+Antes de afirmar estado remoto, confira migrations, permissões e integridade nesse destino.
+Constraints `NOT VALID` exigem conferir dados antigos antes de `VALIDATE CONSTRAINT`.
 
-select conname, convalidated from pg_constraint
-where conrelid in ('public.schedule_occurrences'::regclass, 'public.room_reservations'::regclass)
-  and conname in ('occurrences_ministry_date_unique', 'room_reservations_end_after_start');
-
-select count(*) from public.room_reservations where end_at <= start_at;
-select count(*) from (
-  select ministry_id, date from public.schedule_occurrences
-  group by ministry_id, date having count(*) > 1
-) duplicates;
-```
-
-Constraints `NOT VALID` protegem novas escritas, mas dados antigos precisam de saneamento
-antes de `VALIDATE CONSTRAINT`. Registre pendências de migração no [TASK do backend](../api/docs/TASK.md),
-sem tokens, identificadores internos ou payloads reais.
-
-## Manter a documentação
-
-CONTEXT descreve o cliente atual; TASKS é o backlog do mobile.
-As regras do produto ficam em [REGRAS_DE_NEGOCIO](../api/docs/REGRAS_DE_NEGOCIO.md).
-Banco, API e migração ficam no [TASK do backend](../api/docs/TASK.md).
-[AGENTS](AGENTS.md) contém as orientações de trabalho.
-Atualize esses documentos existentes e remova tarefas concluídas; evite novos planos Markdown.
+Atualize cada documento conforme sua responsabilidade. Histórico operacional detalhado
+pertence às migrations e ao Git; pendências de API/banco ficam no [TASK da API](../api/docs/TASK.md).

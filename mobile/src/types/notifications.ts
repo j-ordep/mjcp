@@ -21,10 +21,13 @@ export interface ScheduleNotificationData {
 }
 
 export type NotificationPayload =
+  | { plan_id: string; occurrence_id: string | null }
   | SwapRequestNotificationData
   | ScheduleNotificationData;
 
 export type NotificationNavigationTarget =
+  | { screen: "MonthlyPlan"; params: { planId: string } }
+  | { screen: "MonthlySwaps"; params?: undefined }
   | {
       screen: "SwapRequests";
       params?: undefined;
@@ -124,6 +127,10 @@ export function parseNotificationPayload(
   type: NotificationType | string,
   data: Json | unknown,
 ): NotificationPayload | null {
+  if ((type === "schedule" || type === "swap_request") && isObjectRecord(data)) {
+    const planId = readStringField(data, "plan_id");
+    if (planId) return { plan_id: planId, occurrence_id: readStringField(data, "occurrence_id") };
+  }
   if (type === "schedule") {
     return parseScheduleNotificationData(data);
   }
@@ -143,6 +150,11 @@ export function getNotificationNavigationTarget(input: {
 
   if (!payload) {
     return null;
+  }
+
+  if ("plan_id" in payload) {
+    return input.type === "swap_request" ? { screen: "MonthlySwaps" } :
+      { screen: "MonthlyPlan", params: { planId: payload.plan_id } };
   }
 
   if (input.type === "schedule") {

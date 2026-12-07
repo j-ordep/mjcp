@@ -29,11 +29,14 @@ import {
 } from "../../utils/roomReservationForm";
 import DefaultButton from "../button/DefaultButton";
 import CalendarModal from "../utils/CalendarModal";
+import type { RoomDailyAgendaItem } from "../../services/roomReservationService";
+import { formatLocalDateKey } from "../../utils/eventDate";
 
 interface RoomReservationModalProps {
   visible: boolean;
   roomName: string | null;
   initialDate: string;
+  reservation?: RoomDailyAgendaItem | null;
   isSaving: boolean;
   onClose: () => void;
   onSubmit: (payload: {
@@ -48,6 +51,7 @@ export default function RoomReservationModal({
   visible,
   roomName,
   initialDate,
+  reservation,
   isSaving,
   onClose,
   onSubmit,
@@ -59,9 +63,11 @@ export default function RoomReservationModal({
   const categoryTriggerRef = useRef<TriggerRef>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [calendarVisible, setCalendarVisible] = useState(false);
+  const [calendarTarget, setCalendarTarget] = useState<"start" | "end">("start");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<EventCategory>("geral");
   const [selectedDateISO, setSelectedDateISO] = useState(initialDate);
+  const [endDateISO, setEndDateISO] = useState(initialDate);
   const [startTime, setStartTime] = useState(DEFAULT_ROOM_RESERVATION_START_TIME);
   const [endTime, setEndTime] = useState(
     getDefaultRoomReservationEndTime(initialDate, DEFAULT_ROOM_RESERVATION_START_TIME),
@@ -73,21 +79,23 @@ export default function RoomReservationModal({
       return;
     }
 
-    setTitle("");
-    setCategory("geral");
-    setSelectedDateISO(initialDate);
-    setStartTime(DEFAULT_ROOM_RESERVATION_START_TIME);
-    setEndTime(
-      getDefaultRoomReservationEndTime(initialDate, DEFAULT_ROOM_RESERVATION_START_TIME),
-    );
-  }, [initialDate, visible]);
+    const start = reservation ? new Date(reservation.startAt) : null;
+    const end = reservation ? new Date(reservation.endAt) : null;
+    const time = (date: Date) => `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    setTitle(reservation?.purpose ?? "");
+    setCategory(reservation?.category ?? "geral");
+    setSelectedDateISO(start ? formatLocalDateKey(start) : initialDate);
+    setEndDateISO(end ? formatLocalDateKey(end) : initialDate);
+    setStartTime(start ? time(start) : DEFAULT_ROOM_RESERVATION_START_TIME);
+    setEndTime(end ? time(end) : getDefaultRoomReservationEndTime(initialDate, DEFAULT_ROOM_RESERVATION_START_TIME));
+  }, [initialDate, reservation, visible]);
 
   const reservationWindow = useMemo(
-    () => buildRoomReservationWindow(selectedDateISO, startTime, endTime),
-    [endTime, selectedDateISO, startTime],
+    () => buildRoomReservationWindow(selectedDateISO, startTime, endTime, endDateISO),
+    [endTime, selectedDateISO, startTime, endDateISO],
   );
 
-  const canSubmit = title.trim().length > 0 && reservationWindow != null;
+  const canSubmit = title.trim().length > 0 && title.trim().length <= 200 && reservationWindow != null;
   const [year, month, day] = selectedDateISO.split("-");
   const displayDate = `${day}/${month}/${year}`;
 
@@ -188,6 +196,7 @@ export default function RoomReservationModal({
                     label="Titulo da reserva"
                     value={title}
                     onChangeText={setTitle}
+                    maxLength={200}
                     containerStyle={{ marginBottom: 16 }}
                     style={{ backgroundColor: colors.surface }}
                   />
@@ -210,17 +219,25 @@ export default function RoomReservationModal({
                   <TouchableOpacity
                     style={{ marginBottom: 12 }}
                     activeOpacity={0.8}
-                    onPress={() => setCalendarVisible(true)}
+                    onPress={() => { setCalendarTarget("start"); setCalendarVisible(true); }}
                   >
                     <View pointerEvents="none">
                       <Input
-                        label="Data"
+                        label="Data inicial"
                         value={displayDate}
                         editable={false}
                         right={
                           <CalendarIcon size={20} color={colors.mutedForeground} />
                         }
                       />
+                    </View>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity style={{ marginBottom: 12 }} activeOpacity={0.8}
+                    onPress={() => { setCalendarTarget("end"); setCalendarVisible(true); }}>
+                    <View pointerEvents="none">
+                      <Input label="Data final" value={endDateISO.split("-").reverse().join("/")}
+                        editable={false} right={<CalendarIcon size={20} color={colors.mutedForeground} />} />
                     </View>
                   </TouchableOpacity>
 
@@ -313,11 +330,15 @@ export default function RoomReservationModal({
       <CalendarModal
         visible={calendarVisible}
         mode="single"
-        initialDate={selectedDateISO}
+        initialDate={calendarTarget === "end" ? endDateISO : selectedDateISO}
         onClose={() => setCalendarVisible(false)}
         onConfirm={(payload) => {
           if (payload.date) {
-            setSelectedDateISO(payload.date);
+            if (calendarTarget === "end") setEndDateISO(payload.date);
+            else {
+              setSelectedDateISO(payload.date);
+              if (endDateISO < payload.date) setEndDateISO(payload.date);
+            }
           }
         }}
       />
