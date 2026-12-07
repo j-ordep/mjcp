@@ -89,7 +89,7 @@ somente para quem gerencia ministérios.
 4. **Rascunho** no cabeçalho salva e sai. Retome pela aba Rascunhos. Publicadas abrem
    no dia escolhido; **Editar equipe e detalhes** habilita edição explícita daquele dia.
 
-Verificação local desta alteração: 434 testes, TypeScript e exports iOS/Android/web.
+Verificação local desta alteração: 435 testes, TypeScript e exports iOS/Android/web.
 A conferência visual e com dispositivo físico permanece pendente no TASKS.
 
 ## Banco e integração

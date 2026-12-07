@@ -9,6 +9,7 @@ import {
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Plus } from "lucide-react-native";
 import { Text } from "../../components/ui/text";
 import DefaultButton from "../../components/button/DefaultButton";
 import ScheduleDatePicker from "../../components/schedule/ScheduleDatePicker";
@@ -268,7 +269,8 @@ export default function MonthlySchedulesScreen() {
               accessibilityRole="button"
               accessibilityLabel="Ver escala e confirmar"
               onPress={() => openPlan(next.plan.id, next.occurrence.id)}
-              style={({ pressed }) => ({
+              className="active:opacity-75"
+              style={{
                 minHeight: 48,
                 borderRadius: 12,
                 borderWidth: 1,
@@ -276,8 +278,7 @@ export default function MonthlySchedulesScreen() {
                 padding: 12,
                 alignItems: "center",
                 justifyContent: "center",
-                opacity: pressed ? 0.75 : 1,
-              })}
+              }}
             >
               <Text style={{ color: colors.inkForeground, fontWeight: "600" }}>
                 {next.assignment.status === "confirmed"
@@ -304,18 +305,7 @@ export default function MonthlySchedulesScreen() {
             accessibilityRole="button"
             accessibilityLabel="Criar escala mensal"
             onPress={() => navigation.navigate("CreateSchedule")}
-            style={({ pressed }) => ({
-              minHeight: 80,
-              borderRadius: 16,
-              backgroundColor: pressed
-                ? colors.highlightPressed
-                : colors.highlight,
-              padding: 20,
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-            })}
+            className="min-h-20 flex-row items-center justify-between gap-3 rounded-2xl border border-highlight bg-highlight p-5 active:bg-highlight-pressed"
           >
             <View className="flex-1 gap-1">
               <Text
@@ -331,9 +321,14 @@ export default function MonthlySchedulesScreen() {
                 Organize os próximos dias
               </Text>
             </View>
-            <Text style={{ color: colors.highlightForeground, fontSize: 30 }}>
-              +
-            </Text>
+            <View
+              className="h-12 w-12 items-center justify-center rounded-full bg-ink"
+              pointerEvents="none"
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Plus size={26} strokeWidth={2.5} color={colors.highlight} />
+            </View>
           </Pressable>
         ) : null}
 

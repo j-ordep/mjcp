@@ -1,15 +1,21 @@
 # Backlog mobile
 
-Revisado em 2026-12-05. Apenas trabalho pendente; estado/arquitetura em
+Revisado em 2026-12-06. Apenas trabalho pendente; estado/arquitetura em
 [CONTEXT](CONTEXT.md), comandos e matriz básica de verificação no [README](../README.md).
 Detalhar arquivos/funções, conceito e verificação do recorte ao iniciá-lo; remover concluídos.
 Itens adiados ou para reavaliar não autorizam sua execução automática.
 
 ## Opção A — aceite visual pendente
 
+- [ ] Conferir no iPhone o fundo dourado e o ícone de adicionar do botão Criar escala
+  e a borda de Ver escala e confirmar. Ambos usam estilos estáticos/modificadores
+  `active:`, pois a camada nativa do NativeWind v4 não preserva callbacks em `style`.
+  Arquivos: `MonthlySchedulesScreen` e teste `monthlySchedulesHome`; validar toque,
+  contraste e navegação no iOS/Android e no Expo Web.
+
 - [ ] Conferir o percurso Principal → Criar → Datas → Equipes → Revisão → Publicar no
   Expo Go e no Expo Web, incluindo retomada de rascunho, troca de dia, busca de pessoas,
-  cópia de equipe e avisos por data. Tipos, 434 testes e exports iOS/Android/web passaram
+  cópia de equipe e avisos por data. Tipos, 435 testes e exports iOS/Android/web passaram
   localmente; isso não comprova interação visual/nativa. Comparar com a opção A aprovada,
   branco/preto/dourado `#E6AD24`, claro/escuro, teclado e fonte ampliada. iOS mantém a barra
   nativa e sua aparência do sistema; Android/web usam barra preta com destaque dourado.

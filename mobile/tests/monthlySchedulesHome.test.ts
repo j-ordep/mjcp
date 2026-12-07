@@ -65,12 +65,35 @@ function setup(options: { list?: () => Promise<any>; detail?: (id: string) => Pr
       getMonthlyPlan: options.detail ?? (async () => ({ data: plan(), error: null })),
     },
     ScheduleDatePicker: { __esModule: true, default: "ScheduleDatePicker" },
+    "lucide-react-native": { Plus: "Plus" },
   });
   return { screen, auth };
 }
 const pressable = (screen: ReturnType<typeof mountScreen>, label: string) => screen.findAll("Pressable").find((node) => node.props.accessibilityLabel === label)!;
 const refresh = (screen: ReturnType<typeof mountScreen>) => screen.findAll("ScrollView")[0].props.refreshControl.props.onRefresh();
 const cardIds = (screen: ReturnType<typeof mountScreen>) => screen.findAll("Pressable").map((node) => node.props.testID).filter(Boolean);
+
+test("schedule actions keep native-compatible styles and a high-contrast add icon", async () => {
+  const { screen } = setup({ ministries: async () => ({ data: [{ id: "ministry-example" }], error: null }) });
+  await screen.flush();
+  const create = pressable(screen, "Criar escala mensal");
+  // NativeWind v4's native interop spreads inline styles as objects; callbacks lose their declarations.
+  assert.notEqual(typeof create.props.style, "function");
+  assert.match(create.props.className, /(?:^|\s)bg-highlight(?:\s|$)/);
+  assert.match(create.props.className, /active:bg-highlight-pressed/);
+  assert.match(create.props.className, /min-h-20/);
+  assert.equal(screen.findAll("Plus")[0].props.size, 26);
+  assert.ok(screen.findAll("View").some((node) => node.props.className?.includes("h-12 w-12") && node.props.className.includes("bg-ink")));
+  const next = pressable(screen, "Ver escala e confirmar");
+  assert.notEqual(typeof next.props.style, "function");
+  assert.equal(next.props.style.borderWidth, 1);
+  assert.match(next.props.className, /active:opacity-75/);
+  const destinations: unknown[][] = [];
+  screen.navigation.navigate = (...args: unknown[]) => { destinations.push(args); };
+  create.props.onPress();
+  assert.equal(JSON.stringify(destinations), JSON.stringify([["CreateSchedule"]]));
+  screen.cleanup();
+});
 
 test("home greets current profile and deep links next participation; members cannot create", async () => {
   const { screen } = setup();

@@ -129,7 +129,9 @@ navegação recebem os mesmos temas em `theme.ts`. A aparência acompanha o sist
   `left`, sem outra caixa. Select em modal nativo precisa de PortalHost local; consulte
   `RoomReservationModal` antes de alterar posicionamento/fechamento.
 - Cada tela deve ter ação principal clara e estados de carregamento, vazio, erro e sucesso
-  recuperável. Use texto/ícone além de cor para situações e erros. Preserve rótulos acessíveis,
+  recuperável. Em `Pressable` com NativeWind v4, use estilos estáticos e modificadores
+  `active:`; callbacks em `style` podem perder suas declarações no runtime nativo.
+  Use texto/ícone além de cor para situações e erros. Preserve rótulos acessíveis,
   foco, fonte ampliada e alvos de toque das primitivas; evite altura fixa que corte texto.
 - Reutilize cabeçalhos, navegação e padrões de formulário. Adapte à plataforma quando houver
   motivo concreto, como abas nativas no iOS, mantendo o mesmo fluxo e vocabulário do produto.
