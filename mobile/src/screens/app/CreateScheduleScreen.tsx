@@ -233,21 +233,12 @@ export default function CreateScheduleScreen() {
                 >
                   <Text
                     style={{
-                      color: colors.inkMuted,
-                      fontSize: 11,
-                      fontWeight: "600",
-                    }}
-                  >
-                    MINISTÉRIO
-                  </Text>
-                  <Text
-                    style={{
                       color: colors.inkForeground,
                       fontSize: 17,
                       fontWeight: "600",
                     }}
                   >
-                    {selected?.name}
+                    Escala de {selected?.name}
                   </Text>
                 </View>
               ) : (

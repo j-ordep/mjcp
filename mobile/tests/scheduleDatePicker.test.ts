@@ -2,8 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mountScreen, textContent } from "./screenTestHelpers";
 
-test("weekly selection includes leap day but rejects out-of-month and expired dates", async () => {
-  let dates: string[] = [];
+test("Sunday shortcut preserves manual dates and allows calendar exceptions within date limits", async () => {
+  const props = {
+    month: "2028-02",
+    dates: [] as string[],
+    minimumDate: "2028-02-07",
+    onDatesChange: (next: string[]) => {
+      props.dates = next;
+    },
+  };
   const screen = mountScreen(
     "src/components/schedule/ScheduleDatePicker.tsx",
     {
@@ -13,36 +20,43 @@ test("weekly selection includes leap day but rejects out-of-month and expired da
       },
     },
     {},
-    {
-      month: "2028-02",
-      dates,
-      minimumDate: "2028-02-02",
-      onDatesChange: (next: string[]) => {
-        dates = next;
-      },
-    },
+    props,
   );
   await screen.flush();
-  screen
-    .findAll("DefaultButton")
-    .find((node) => textContent(node) === "Outros dias da semana")!
-    .props.onPress();
-  await screen.flush();
-  screen
-    .findAll("DefaultButton")
-    .find((node) => textContent(node) === "Selecionar terças-feiras")!
-    .props.onPress();
-  assert.deepEqual(Array.from(dates), [
-    "2028-02-08",
-    "2028-02-15",
-    "2028-02-22",
+  assert.deepEqual(screen.findAll("DefaultButton").map(textContent), [
+    "Selecionar todos os domingos",
+  ]);
+  const selectSundays = async () => {
+    screen.findAll("DefaultButton")[0].props.onPress();
+    screen.rerender();
+    await screen.flush();
+  };
+  const selectDate = async (dateString: string) => {
+    screen.findAll("Calendar")[0].props.onDayPress({ dateString });
+    screen.rerender();
+    await screen.flush();
+  };
+  await selectSundays();
+  assert.deepEqual(Array.from(props.dates), [
+    "2028-02-13",
+    "2028-02-20",
+    "2028-02-27",
+  ]);
+  await selectDate("2028-02-29");
+  await selectDate("2028-02-20");
+  assert.deepEqual(Array.from(props.dates), [
+    "2028-02-13",
+    "2028-02-27",
     "2028-02-29",
   ]);
-  const change = screen.findAll("Calendar")[0].props.onDayPress;
-  change({ dateString: "2028-02-01" });
-  change({ dateString: "2028-02-30" });
-  change({ dateString: "2028-03-01" });
-  assert.equal(dates.length, 4);
+  await selectSundays();
+  assert.equal(props.dates.length, 4);
+  await selectSundays();
+  assert.deepEqual(Array.from(props.dates), ["2028-02-29"]);
+  await selectDate("2028-02-06");
+  await selectDate("2028-02-30");
+  await selectDate("2028-03-01");
+  assert.deepEqual(Array.from(props.dates), ["2028-02-29"]);
   screen.cleanup();
 });
 
@@ -69,6 +83,7 @@ test("single-date picker and disabled callbacks preserve valid selection", async
     props,
   );
   await screen.flush();
+  assert.equal(screen.findAll("DefaultButton").length, 0);
   screen.findAll("Calendar")[0].props.onDayPress({ dateString: "2028-02-29" });
   assert.deepEqual(Array.from(dates), ["2028-02-29"]);
   props.disabled = true;

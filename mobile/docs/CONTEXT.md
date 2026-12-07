@@ -24,6 +24,9 @@ atalhos e rascunhos; criação em Datas → Equipes → Revisão, com branco pre
 preto nas áreas de apoio e dourado nas ações/seleções. Montar equipes guarda um rascunho
 privado e substitui a rota inicial; a montagem edita um dia por vez, busca integrantes e
 funções habilitadas, copia equipes com confirmação e recolhe detalhes opcionais.
+A criação identifica a área única sem seletor; várias áreas gerenciadas permitem escolha.
+As datas usam calendário e apenas o atalho de domingos, sem botões para outros dias da semana.
+O recarregamento manual fica restrito à recuperação de erro, com confirmação de descarte.
 Ir à revisão salva as alterações; os avisos por data permanecem visíveis antes de publicar.
 Escalas publicadas abrem em leitura e exigem ação explícita para editar o dia selecionado.
 Tipos, testes e exports locais passaram; validação visual no Expo Go/Expo Web permanece

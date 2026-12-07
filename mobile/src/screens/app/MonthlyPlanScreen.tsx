@@ -176,7 +176,7 @@ export default function MonthlyPlanScreen() {
         setMustReload(false);
       } else {
         setMustReload(true);
-        setError("Alteração salva. Recarregue a escala antes de continuar.");
+        setError("Alteração salva. Atualize os dados para continuar.");
       }
       if (clearDraft === true) {
         setDraft({});
@@ -868,11 +868,6 @@ export default function MonthlyPlanScreen() {
                     {warning.message}
                   </Text>
                 ))}
-              <DefaultButton variant="outline" disabled={busy} onPress={reload}>
-                {dirty
-                  ? "Descartar alterações e recarregar"
-                  : "Recarregar escala"}
-              </DefaultButton>
             </>
           ) : null}
         </ScrollView>
@@ -881,12 +876,23 @@ export default function MonthlyPlanScreen() {
           className="gap-3 border-t border-border bg-card px-5 pt-4 pb-4"
         >
           {error ? (
-            <Text
-              accessibilityRole="alert"
-              className="text-sm text-destructive"
-            >
-              {error}
-            </Text>
+            <>
+              <Text
+                accessibilityRole="alert"
+                className="text-sm text-destructive"
+              >
+                {error}
+              </Text>
+              {plan ? (
+                <DefaultButton
+                  variant="outline"
+                  disabled={busy || loading}
+                  onPress={reload}
+                >
+                  Atualizar dados
+                </DefaultButton>
+              ) : null}
+            </>
           ) : null}
           {publishedNow ? (
             <DefaultButton variant="highlight" onPress={leave}>
@@ -1164,7 +1170,7 @@ export default function MonthlyPlanScreen() {
                     month={plan.reference_month.slice(0, 7)}
                     dates={newDate ? [newDate] : []}
                     single
-                    showShortcuts={false}
+                    showSundayShortcut={false}
                     disabled={busy}
                     minimumDate={getChurchDate()}
                     maximumDate={

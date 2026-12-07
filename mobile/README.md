@@ -80,8 +80,11 @@ A principal destaca a próxima participação própria e oferece Minhas, Minist�
 Rascunhos, filtros de período e atalhos para trocas/indisponibilidade. Criar aparece
 somente para quem gerencia ministérios.
 
-1. Em **Criar escala**, selecione ministério e dias. **Montar equipes** salva um rascunho
-   privado e abre a etapa seguinte; a equipe ainda não é notificada.
+1. Em **Criar escala**, uma única área aparece como **Escala de Louvor** (com o nome
+   real do ministério), sem seletor. Quem gerencia várias áreas escolhe o ministério.
+   Marque os dias no calendário ou use **Selecionar todos os domingos**; outros dias e
+   exceções são ajustados tocando nas datas. **Montar equipes** salva um rascunho privado
+   e abre a etapa seguinte; a equipe ainda não é notificada.
 2. Em **Equipes**, monte um dia por vez, busque integrantes e suas funções habilitadas.
    Copiar equipe pede confirmação; título, horário e observações são opcionais.
 3. **Ir para revisão/Revisar escala** salva as alterações antes de mostrar o resumo,
@@ -89,7 +92,10 @@ somente para quem gerencia ministérios.
 4. **Rascunho** no cabeçalho salva e sai. Retome pela aba Rascunhos. Publicadas abrem
    no dia escolhido; **Editar equipe e detalhes** habilita edição explícita daquele dia.
 
-Verificação local desta alteração: 435 testes, TypeScript e exports iOS/Android/web.
+Não há ação de recarregamento na tela normal. **Atualizar dados** aparece somente em
+caso de erro; se houver edições não salvas, pede confirmação antes de descartá-las.
+
+Verificação local desta alteração: 437 testes, TypeScript e exports iOS/Android/web.
 A conferência visual e com dispositivo físico permanece pendente no TASKS.
 
 ## Banco e integração

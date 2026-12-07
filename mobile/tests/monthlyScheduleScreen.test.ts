@@ -66,6 +66,14 @@ test("one led ministry is fixed; no dates means continuing cannot write", async 
       .filter((node) => node.props.testID === "fixed-ministry").length,
     1,
   );
+  assert.ok(
+    screen
+      .findAll("Text")
+      .some(
+        (node) =>
+          textContent(node).replace(/\s+/g, " ") === "Escala de Louvor exemplo",
+      ),
+  );
   assert.equal(screen.findAll("SelectField").length, 0);
   assert.equal(button(screen, "Montar equipes").props.disabled, true);
   button(screen, "Montar equipes").props.onPress();

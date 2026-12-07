@@ -449,7 +449,7 @@ export default function MonthlySchedulesScreen() {
                       if (dates[0]) setDate(dates[0]);
                     }}
                     single
-                    showShortcuts={false}
+                    showSundayShortcut={false}
                   />
                   <DefaultButton
                     variant="outline"

@@ -126,7 +126,7 @@ test("manageable ministry enables create and draft resume; period filter uses a 
   pressable(screen, "Período: Dia").props.onPress(); await screen.flush();
   const picker = screen.findAll("ScheduleDatePicker")[0];
   assert.equal(picker.props.single, true);
-  assert.equal(picker.props.showShortcuts, false);
+  assert.equal(picker.props.showSundayShortcut, false);
   assert.equal(screen.findAll("TextInput").length, 0);
   screen.cleanup();
 });

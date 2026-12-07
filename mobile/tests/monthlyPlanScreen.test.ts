@@ -75,6 +75,8 @@ const editor = (screen: ReturnType<typeof mountScreen>) =>
 test("draft wizard edits one day at a time and switches without losing local edits", async () => {
   const { screen } = setup();
   await screen.flush();
+  assert.equal(button(screen, "Recarregar escala"), undefined);
+  assert.equal(button(screen, "Atualizar dados"), undefined);
   assert.equal(screen.findAll("MonthlyOccurrenceEditor").length, 1);
   editor(screen).onChange({ ...editor(screen).value, title: "Ensaio" });
   await screen.flush();
@@ -88,6 +90,8 @@ test("draft wizard edits one day at a time and switches without losing local edi
   await screen.flush();
   assert.equal(editor(screen).value.title, "Ensaio");
   assert.equal(screen.preventRemove.enabled, true);
+  assert.equal(button(screen, "Descartar alterações e recarregar"), undefined);
+  assert.equal(button(screen, "Atualizar dados"), undefined);
   screen.cleanup();
 });
 test("review saves dirty draft before allowing publication, preserving data on save failure", async () => {
@@ -114,6 +118,87 @@ test("review saves dirty draft before allowing publication, preserving data on s
   );
   screen.cleanup();
 });
+test("a successful write with failed refresh offers recovery without repeating the write", async () => {
+  let reads = 0;
+  let writes = 0;
+  const saved = {
+    ...basePlan,
+    revision: "revision-2",
+    occurrences: basePlan.occurrences.map((day, index) => ({
+      ...day,
+      title: index === 0 ? "Ensaio salvo" : null,
+    })),
+  };
+  const { screen } = setup({
+    getMonthlyPlan: async () => {
+      reads++;
+      return reads === 2
+        ? { data: null, error: "Sem conexão." }
+        : { data: reads === 1 ? basePlan : saved, error: null };
+    },
+    saveMonthlyDraft: async () => {
+      writes++;
+      return { data: { id: basePlan.id }, error: null };
+    },
+  });
+  await screen.flush();
+  editor(screen).onChange({ ...editor(screen).value, title: "Ensaio salvo" });
+  await screen.flush();
+  button(screen, "Ir para revisão").props.onPress();
+  await screen.flush();
+  assert.equal(writes, 1);
+  assert.equal(reads, 2);
+  assert.equal(screen.preventRemove.enabled, false);
+  assert.equal(button(screen, "Publicar escala"), undefined);
+  assert.ok(
+    screen
+      .findAll("Text")
+      .some((item) => textContent(item).includes("Alteração salva")),
+  );
+  button(screen, "Atualizar dados").props.onPress();
+  await screen.flush();
+  assert.equal(writes, 1);
+  assert.equal(reads, 3);
+  assert.equal(editor(screen).value.title, "Ensaio salvo");
+  assert.equal(editor(screen).disabled, false);
+  assert.equal(button(screen, "Atualizar dados"), undefined);
+  screen.cleanup();
+});
+
+test("error recovery asks before discarding unsaved edits and cancellation preserves them", async () => {
+  let reads = 0;
+  const { screen } = setup({
+    getMonthlyPlan: async () => {
+      reads++;
+      return { data: basePlan, error: null };
+    },
+    saveMonthlyDraft: async () => ({ data: null, error: "Falha ao salvar." }),
+  });
+  await screen.flush();
+  editor(screen).onChange({ ...editor(screen).value, title: "Não salvo" });
+  await screen.flush();
+  button(screen, "Ir para revisão").props.onPress();
+  await screen.flush();
+  button(screen, "Atualizar dados").props.onPress();
+  await screen.flush();
+  assert.equal(reads, 1);
+  assert.equal(editor(screen).value.title, "Não salvo");
+  button(screen, "Continuar editando").props.onPress();
+  await screen.flush();
+  assert.equal(editor(screen).value.title, "Não salvo");
+  assert.equal(screen.preventRemove.enabled, true);
+  button(screen, "Atualizar dados").props.onPress();
+  await screen.flush();
+  button(screen, "Descartar alterações").props.onPress();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  await screen.flush();
+  assert.equal(reads, 2);
+  assert.equal(editor(screen).value.title, null);
+  assert.equal(screen.preventRemove.enabled, false);
+  assert.equal(button(screen, "Atualizar dados"), undefined);
+  screen.cleanup();
+});
+
 test("editing after publication confirmation invalidates even an already captured callback", async () => {
   let publishes = 0;
   const { screen } = setup({

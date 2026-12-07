@@ -15,7 +15,9 @@ Itens adiados ou para reavaliar não autorizam sua execução automática.
 
 - [ ] Conferir o percurso Principal → Criar → Datas → Equipes → Revisão → Publicar no
   Expo Go e no Expo Web, incluindo retomada de rascunho, troca de dia, busca de pessoas,
-  cópia de equipe e avisos por data. Tipos, 435 testes e exports iOS/Android/web passaram
+  cópia de equipe e avisos por data. Conferir identificação da área única sem seletor,
+  calendário com apenas o atalho de domingos e recuperação visível somente em erro,
+  com confirmação antes de descartar edições. Tipos, 437 testes e exports iOS/Android/web passaram
   localmente; isso não comprova interação visual/nativa. Comparar com a opção A aprovada,
   branco/preto/dourado `#E6AD24`, claro/escuro, teclado e fonte ampliada. iOS mantém a barra
   nativa e sua aparência do sistema; Android/web usam barra preta com destaque dourado.

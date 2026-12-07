@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
 import DefaultButton from "../button/DefaultButton";
@@ -19,15 +19,6 @@ const months = [
   "Outubro",
   "Novembro",
   "Dezembro",
-];
-const weekdays = [
-  "domingos",
-  "segundas-feiras",
-  "terças-feiras",
-  "quartas-feiras",
-  "quintas-feiras",
-  "sextas-feiras",
-  "sábados",
 ];
 LocaleConfig.locales["pt-BR"] = {
   monthNames: months,
@@ -55,7 +46,7 @@ export interface ScheduleDatePickerProps {
   minimumDate?: string;
   maximumDate?: string;
   single?: boolean;
-  showShortcuts?: boolean;
+  showSundayShortcut?: boolean;
 }
 
 export default function ScheduleDatePicker({
@@ -67,18 +58,17 @@ export default function ScheduleDatePicker({
   minimumDate,
   maximumDate,
   single = false,
-  showShortcuts = true,
+  showSundayShortcut = true,
 }: ScheduleDatePickerProps) {
   const colors = useColors();
-  const [moreWeekdays, setMoreWeekdays] = useState(false);
   const days = useMemo(() => getMonthDays(month), [month]);
   const allowed = (date: string) =>
     (!minimumDate || date >= minimumDate) &&
     (!maximumDate || date <= maximumDate);
-  function toggleWeekday(weekday: number) {
+  function toggleSundays() {
     if (disabled) return;
     const candidates = days
-      .filter((day) => day.weekday === weekday && allowed(day.date))
+      .filter((day) => day.weekday === 0 && allowed(day.date))
       .map((day) => day.date);
     const selected = candidates.every((date) => dates.includes(date));
     onDatesChange(
@@ -158,7 +148,7 @@ export default function ScheduleDatePicker({
           }}
         />
       </View>
-      {!single && showShortcuts ? (
+      {!single && showSundayShortcut ? (
         <>
           <DefaultButton
             variant="outline"
@@ -166,36 +156,10 @@ export default function ScheduleDatePicker({
               disabled ||
               !days.some((day) => day.weekday === 0 && allowed(day.date))
             }
-            onPress={() => toggleWeekday(0)}
+            onPress={toggleSundays}
           >
             Selecionar todos os domingos
           </DefaultButton>
-          <DefaultButton
-            variant="outline"
-            disabled={disabled}
-            onPress={() => setMoreWeekdays((value) => !value)}
-          >
-            {moreWeekdays
-              ? "Ocultar outros dias da semana"
-              : "Outros dias da semana"}
-          </DefaultButton>
-          {moreWeekdays ? (
-            <View className="gap-2">
-              {weekdays.slice(1).map((label, index) => (
-                <DefaultButton
-                  key={label}
-                  variant="outline"
-                  disabled={
-                    disabled ||
-                    !days.some(
-                      (day) => day.weekday === index + 1 && allowed(day.date),
-                    )
-                  }
-                  onPress={() => toggleWeekday(index + 1)}
-                >{`Selecionar ${label}`}</DefaultButton>
-              ))}
-            </View>
-          ) : null}
           <Text
             className="text-sm text-muted-foreground"
             accessibilityLiveRegion="polite"

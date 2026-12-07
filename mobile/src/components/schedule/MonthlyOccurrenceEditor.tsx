@@ -117,7 +117,7 @@ export default function MonthlyOccurrenceEditor({
               month={plan.reference_month.slice(0, 7)}
               dates={[value.date]}
               single
-              showShortcuts={false}
+              showSundayShortcut={false}
               minimumDate={getChurchDate()}
               maximumDate={
                 getMonthDays(plan.reference_month.slice(0, 7)).at(-1)?.date
