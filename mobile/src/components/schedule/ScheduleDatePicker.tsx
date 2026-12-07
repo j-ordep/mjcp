@@ -47,6 +47,7 @@ export interface ScheduleDatePickerProps {
   maximumDate?: string;
   single?: boolean;
   showSundayShortcut?: boolean;
+  existingDates?: string[];
 }
 
 export default function ScheduleDatePicker({
@@ -59,6 +60,7 @@ export default function ScheduleDatePicker({
   maximumDate,
   single = false,
   showSundayShortcut = true,
+  existingDates = [],
 }: ScheduleDatePickerProps) {
   const colors = useColors();
   const days = useMemo(() => getMonthDays(month), [month]);
@@ -68,7 +70,12 @@ export default function ScheduleDatePicker({
   function toggleSundays() {
     if (disabled) return;
     const candidates = days
-      .filter((day) => day.weekday === 0 && allowed(day.date))
+      .filter(
+        (day) =>
+          day.weekday === 0 &&
+          allowed(day.date) &&
+          !existingDates.includes(day.date),
+      )
       .map((day) => day.date);
     const selected = candidates.every((date) => dates.includes(date));
     onDatesChange(
@@ -88,10 +95,12 @@ export default function ScheduleDatePicker({
           hideExtraDays
           disableAllTouchEventsForDisabledDays
           disableArrowLeft={
+            disabled ||
             !onMonthChange ||
             (!!minimumDate && month <= minimumDate.slice(0, 7))
           }
           disableArrowRight={
+            disabled ||
             !onMonthChange ||
             (!!maximumDate && month >= maximumDate.slice(0, 7))
           }
@@ -108,18 +117,27 @@ export default function ScheduleDatePicker({
               onMonthChange(nextMonth);
           }}
           markedDates={Object.fromEntries(
-            dates.map((date) => [
+            [
+              ...existingDates,
+              ...dates.filter((date) => !existingDates.includes(date)),
+            ].map((date) => [
               date,
               {
                 selected: true,
-                selectedColor: colors.highlight,
-                selectedTextColor: colors.highlightForeground,
+                selectedColor: existingDates.includes(date)
+                  ? colors.ink
+                  : colors.highlight,
+                selectedTextColor: existingDates.includes(date)
+                  ? colors.inkForeground
+                  : colors.highlightForeground,
+                disableTouchEvent: existingDates.includes(date),
               },
             ]),
           )}
           onDayPress={({ dateString }) => {
             if (
               disabled ||
+              existingDates.includes(dateString) ||
               !allowed(dateString) ||
               !days.some((day) => day.date === dateString)
             )
@@ -154,7 +172,12 @@ export default function ScheduleDatePicker({
             variant="outline"
             disabled={
               disabled ||
-              !days.some((day) => day.weekday === 0 && allowed(day.date))
+              !days.some(
+                (day) =>
+                  day.weekday === 0 &&
+                  allowed(day.date) &&
+                  !existingDates.includes(day.date),
+              )
             }
             onPress={toggleSundays}
           >

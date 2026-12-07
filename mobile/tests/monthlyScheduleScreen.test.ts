@@ -14,7 +14,9 @@ function setup(
     role?: string;
     ministries?: any[];
     read?: () => Promise<any>;
-    save?: () => Promise<any>;
+    save?: (input?: any) => Promise<any>;
+    context?: (ministryId: string, month: string) => Promise<any>;
+    initial?: { ministryId?: string; month?: string };
   } = {},
 ) {
   const auth = {
@@ -23,24 +25,33 @@ function setup(
     sessionRevision: 1,
   };
   let writes = 0;
-  const screen = mountScreen("src/screens/app/CreateScheduleScreen.tsx", {
-    useAuthStore: {
-      useAuthStore: Object.assign(() => auth, { getState: () => auth }),
-    },
-    ministryService: {
-      getManageableMinistries:
-        options.read ??
-        (async () => ({ data: options.ministries ?? [ministry], error: null })),
-    },
-    monthlyScheduleService: {
-      saveMonthlyDraft: async () => {
-        writes++;
-        return options.save
-          ? options.save()
-          : { data: { id: "example" }, error: null };
+  const screen = mountScreen(
+    "src/screens/app/CreateScheduleScreen.tsx",
+    {
+      useAuthStore: {
+        useAuthStore: Object.assign(() => auth, { getState: () => auth }),
+      },
+      ministryService: {
+        getManageableMinistries:
+          options.read ??
+          (async () => ({
+            data: options.ministries ?? [ministry],
+            error: null,
+          })),
+      },
+      monthlyScheduleService: {
+        getMonthlyPlanForMonth:
+          options.context ?? (async () => ({ data: null, error: null })),
+        saveMonthlyDraft: async (input: any) => {
+          writes++;
+          return options.save
+            ? options.save(input)
+            : { data: { id: "example" }, error: null };
+        },
       },
     },
-  });
+    options.initial ?? {},
+  );
   return { screen, auth, writes: () => writes };
 }
 const button = (screen: ReturnType<typeof mountScreen>, label: string) =>
@@ -219,5 +230,192 @@ test("changing context asks before clearing selected dates", async () => {
   await screen.flush();
   assert.equal(picker(screen).month, "2099-03");
   assert.equal(picker(screen).dates.length, 0);
+  screen.cleanup();
+});
+
+const existingPlan = {
+  id: "existing-plan",
+  ministry_id: ministry.id,
+  ministry_name: ministry.name,
+  reference_month: "2099-02-01",
+  revision: "revision-1",
+  status: "draft",
+  can_manage: true,
+  occurrences: [
+    {
+      id: "old-day",
+      date: "2099-02-06",
+      time: "19:00",
+      title: "Já montado",
+      notes: null,
+      assignments: [
+        { user_id: "old-person", position_id: "voice", status: "pending" },
+      ],
+    },
+  ],
+};
+
+test("existing draft receives only new days while preserving its teams and revision", async () => {
+  let sent: any;
+  const { screen: view } = setup({
+    initial: { month: "2099-02" },
+    context: async () => ({ data: existingPlan, error: null }),
+    save: async (input) => {
+      sent = input;
+      return { data: existingPlan, error: null };
+    },
+  });
+  await view.flush();
+  assert.deepEqual(Array.from(picker(view).existingDates), ["2099-02-06"]);
+  picker(view).onDatesChange(["2099-02-06", "2099-02-10"]);
+  await view.flush();
+  button(view, "Montar equipes").props.onPress();
+  await view.flush();
+  assert.equal(sent.planId, existingPlan.id);
+  assert.equal(sent.revision, existingPlan.revision);
+  assert.deepEqual(
+    Array.from(sent.occurrences, (day: any) => day.date),
+    ["2099-02-06", "2099-02-10"],
+  );
+  assert.equal(sent.occurrences[0].title, "Já montado");
+  assert.equal(sent.occurrences[0].assignments[0].user_id, "old-person");
+  view.cleanup();
+});
+
+test("published month starts preparation once without writing an empty day", async () => {
+  const { screen, writes } = setup({
+    initial: { month: "2099-02" },
+    context: async () => ({
+      data: { ...existingPlan, status: "published" },
+      error: null,
+    }),
+  });
+  const destinations: unknown[] = [];
+  screen.navigation.replace = (...args: any[]) => {
+    destinations.push(args);
+  };
+  await screen.flush();
+  picker(screen).onDatesChange(["2099-02-06", "2099-02-10"]);
+  await screen.flush();
+  const proceed = button(screen, "Montar equipes").props.onPress;
+  proceed();
+  proceed();
+  await screen.flush();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  assert.equal(writes(), 0);
+  assert.equal(destinations.length, 1);
+  assert.equal(
+    JSON.stringify(destinations[0]),
+    JSON.stringify([
+      "AddMonthlyDays",
+      { planId: existingPlan.id, dates: ["2099-02-10"] },
+    ]),
+  );
+  assert.equal(
+    screen.findAll("ScheduleWizardHeader")[0].props.onSave,
+    undefined,
+  );
+  screen.cleanup();
+});
+
+test("month read failures block creation and late previous-month responses are ignored", async () => {
+  const old = deferred<any>();
+  let fail = true;
+  const { screen } = setup({
+    context: async (_id, month) =>
+      month === "2099-02"
+        ? old.promise
+        : fail
+          ? { data: null, error: "Falha de leitura" }
+          : { data: null, error: null },
+  });
+  await screen.flush();
+  assert.equal(button(screen, "Montar equipes").props.disabled, true);
+  fail = false;
+  button(screen, "Verificar mês novamente").props.onPress();
+  await screen.flush();
+  picker(screen).onMonthChange("2099-02");
+  await screen.flush();
+  picker(screen).onMonthChange("2099-03");
+  await screen.flush();
+  old.resolve({ data: existingPlan, error: null });
+  await screen.flush();
+  assert.equal(picker(screen).month, "2099-03");
+  assert.equal(picker(screen).existingDates.length, 0);
+  screen.cleanup();
+});
+
+test("lost draft response requires rechecking the month and opens the saved draft without a second write", async () => {
+  let committed = false;
+  const { screen, writes } = setup({
+    initial: { month: "2099-02" },
+    context: async () => ({
+      data: committed
+        ? {
+            ...existingPlan,
+            occurrences: [
+              { ...existingPlan.occurrences[0], date: "2099-02-10" },
+            ],
+          }
+        : null,
+      error: null,
+    }),
+    save: async () => {
+      committed = true;
+      return { data: null, error: "Resposta perdida." };
+    },
+  });
+  await screen.flush();
+  picker(screen).onDatesChange(["2099-02-10"]);
+  await screen.flush();
+  const proceed = button(screen, "Montar equipes").props.onPress;
+  proceed();
+  await screen.flush();
+  assert.equal(button(screen, "Montar equipes").props.disabled, true);
+  proceed();
+  await screen.flush();
+  assert.equal(writes(), 1);
+  button(screen, "Verificar mês novamente").props.onPress();
+  await screen.flush();
+  assert.ok(button(screen, "Continuar escala existente"));
+  assert.equal(writes(), 1);
+  screen.cleanup();
+});
+
+test("a callback captured before changing month cannot create the old context", async () => {
+  const { screen, writes } = setup({ initial: { month: "2099-02" } });
+  await screen.flush();
+  picker(screen).onDatesChange(["2099-02-10"]);
+  await screen.flush();
+  const proceed = button(screen, "Montar equipes").props.onPress;
+  picker(screen).onMonthChange("2099-03");
+  await screen.flush();
+  button(screen, "Alterar e limpar dias").props.onPress();
+  await screen.flush();
+  proceed();
+  await screen.flush();
+  assert.equal(writes(), 0);
+  assert.equal(picker(screen).month, "2099-03");
+  screen.cleanup();
+});
+
+test("an aged draft directs the leader to review old days instead of repeatedly failing to append", async () => {
+  const { screen, writes } = setup({
+    initial: { month: "2000-02" },
+    context: async () => ({
+      data: {
+        ...existingPlan,
+        reference_month: "2000-02-01",
+        occurrences: [{ ...existingPlan.occurrences[0], date: "2000-02-06" }],
+      },
+      error: null,
+    }),
+  });
+  await screen.flush();
+  assert.equal(button(screen, "Montar equipes").props.disabled, true);
+  assert.ok(button(screen, "Continuar escala existente"));
+  button(screen, "Montar equipes").props.onPress();
+  await screen.flush();
+  assert.equal(writes(), 0);
   screen.cleanup();
 });

@@ -4,6 +4,8 @@ import { ActivityIndicator, View } from "react-native";
 
 import TabNavigator from "../components/TabNavigator";
 import MonthlyPlanScreen from "../screens/app/MonthlyPlanScreen";
+import MonthlyOverviewScreen from "../screens/app/MonthlyOverviewScreen";
+import AddMonthlyDaysScreen from "../screens/app/AddMonthlyDaysScreen";
 import MonthlySwapsScreen from "../screens/app/MonthlySwapsScreen";
 import BlockDatesScreen from "../screens/app/BlockDatesScreen";
 import CreateEventScreen from "../screens/app/CreateEventScreen";
@@ -66,6 +68,8 @@ export default function AppNavigator() {
           <>
             <Stack.Screen name="Main" component={TabNavigator} />
             <Stack.Screen name="MonthlyPlan" component={MonthlyPlanScreen} getId={({ params }) => params.planId} />
+            <Stack.Screen name="MonthlyOverview" component={MonthlyOverviewScreen} getId={({ params }) => params.planId} />
+            <Stack.Screen name="AddMonthlyDays" component={AddMonthlyDaysScreen} />
             <Stack.Screen name="MonthlySwaps" component={MonthlySwapsScreen} />
             <Stack.Screen name="EventDetails" component={EventDetailsScreen} />
             <Stack.Screen name="EventsScreen" component={EventsScreen} />

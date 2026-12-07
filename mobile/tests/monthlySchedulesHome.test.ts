@@ -71,7 +71,98 @@ function setup(options: { list?: () => Promise<any>; detail?: (id: string) => Pr
 }
 const pressable = (screen: ReturnType<typeof mountScreen>, label: string) => screen.findAll("Pressable").find((node) => node.props.accessibilityLabel === label)!;
 const refresh = (screen: ReturnType<typeof mountScreen>) => screen.findAll("ScrollView")[0].props.refreshControl.props.onRefresh();
-const cardIds = (screen: ReturnType<typeof mountScreen>) => screen.findAll("Pressable").map((node) => node.props.testID).filter(Boolean);
+const cardIds = (screen: ReturnType<typeof mountScreen>) => [...screen.findAll("Pressable"), ...screen.findAll("MonthlyPlanCard")].map((node) => node.props.testID).filter(Boolean);
+
+test("home renders one full monthly plan per ministry and opens its overview", async () => {
+  const fullPlan = plan("full-month", [
+    occurrence("mine"),
+    occurrence("other", "2099-12-13", "pending", "other-user"),
+    occurrence("later", "2099-12-20"),
+  ]);
+  const { screen } = setup({
+    detail: async () => ({ data: fullPlan, error: null }),
+  });
+  await screen.flush();
+  const cards = screen.findAll("MonthlyPlanCard");
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].props.plan.occurrences.length, 3);
+  assert.equal(cards[0].props.userId, userId);
+  assert.equal(
+    screen
+      .findAll("Pressable")
+      .some((node) => node.props.testID?.startsWith("occurrence-")),
+    false,
+  );
+  const navigations: unknown[][] = [];
+  screen.navigation.navigate = (...args: unknown[]) => {
+    navigations.push(args);
+  };
+  cards[0].props.onPress();
+  assert.deepEqual(JSON.parse(JSON.stringify(navigations)), [
+    ["MonthlyOverview", { planId: "full-month" }],
+  ]);
+  pressable(screen, "Alterar período").props.onPress();
+  await screen.flush();
+  pressable(screen, "Período: Dia").props.onPress();
+  await screen.flush();
+  screen.findAll("ScheduleDatePicker")[0].props.onDatesChange(["2099-12-06"]);
+  await screen.flush();
+  assert.equal(
+    screen.findAll("MonthlyPlanCard")[0].props.plan.occurrences.length,
+    3,
+  );
+  screen.findAll("ScheduleDatePicker")[0].props.onDatesChange(["2099-12-13"]);
+  await screen.flush();
+  assert.equal(screen.findAll("MonthlyPlanCard").length, 0);
+  pressable(screen, "Ministérios").props.onPress();
+  await screen.flush();
+  assert.equal(
+    screen.findAll("MonthlyPlanCard")[0].props.plan.occurrences.length,
+    3,
+  );
+  screen.cleanup();
+});
+
+test("monthly card counts own active days once and keeps historical text readable", async () => {
+  const own = occurrence("own", "2020-12-06", "confirmed");
+  own.assignments.push({
+    ...own.assignments[0],
+    id: "second-position",
+    position_id: "second-position",
+  });
+  const monthly = {
+    ...plan("history", [
+      own,
+      occurrence("declined", "2020-12-13", "declined"),
+      occurrence("swapped", "2020-12-20", "swapped"),
+      occurrence("other", "2020-12-27", "pending", "other-user"),
+    ]),
+    reference_month: "2020-12-01",
+  };
+  const screen = mountScreen(
+    "src/components/schedule/MonthlyPlanCard.tsx",
+    {},
+    {},
+    { plan: monthly, userId, onPress() {} },
+  );
+  await screen.flush();
+  assert.match(textContent(screen.findAll("Pressable")[0]), /dezembro de 2020/);
+  assert.match(textContent(screen.findAll("Pressable")[0]), /4\s+dias/);
+  assert.match(
+    textContent(screen.findAll("Pressable")[0]),
+    /Você serviu em 1 dia/,
+  );
+  assert.match(textContent(screen.findAll("Pressable")[0]), /Louvor exemplo/);
+  assert.notEqual(
+    typeof screen.findAll("Pressable")[0].props.style,
+    "function",
+  );
+  assert.doesNotMatch(
+    screen.findAll("Pressable")[0].props.className,
+    /opacity/,
+  );
+  screen.cleanup();
+});
 
 test("schedule actions keep native-compatible styles and a high-contrast add icon", async () => {
   const { screen } = setup({ ministries: async () => ({ data: [{ id: "ministry-example" }], error: null }) });
@@ -137,12 +228,12 @@ test("partial detail errors preserve available plans and retained data; removed 
   const { screen } = setup({ list: async () => ({ data: listed, error: null }),
     detail: async (id) => id === "unavailable" || fail ? { data: null, error: "Falha ao ler plano" } : { data: plan(), error: null } });
   await screen.flush();
-  assert.ok(cardIds(screen).includes("occurrence-day-example"));
+  assert.ok(cardIds(screen).includes("monthly-plan-plan-example"));
   assert.ok(screen.findAll("DefaultButton").some((node) => textContent(node) === "Tentar novamente"));
   fail = true; refresh(screen); await screen.flush();
-  assert.ok(cardIds(screen).includes("occurrence-day-example"));
+  assert.ok(cardIds(screen).includes("monthly-plan-plan-example"));
   listed = []; refresh(screen); await screen.flush();
-  assert.equal(cardIds(screen).includes("occurrence-day-example"), false);
+  assert.equal(cardIds(screen).includes("monthly-plan-plan-example"), false);
   screen.cleanup();
 });
 
@@ -155,12 +246,12 @@ test("list read failure preserves data and retry; late session responses never r
     ministries: async () => ({ data: manageable ? [{ id: "ministry-example" }] : [], error: null }) });
   await screen.flush();
   fail = true; refresh(screen); await screen.flush();
-  assert.ok(cardIds(screen).includes("occurrence-day-example"));
+  assert.ok(cardIds(screen).includes("monthly-plan-plan-example"));
   refresh(screen); await screen.flush();
   manageable = false; auth.sessionRevision++; auth.session.user.id = "new-user-example";
   screen.rerender(); await screen.flush();
   late.resolve({ data: [plan()], error: null }); await screen.flush();
-  assert.equal(cardIds(screen).includes("occurrence-day-example"), false);
+  assert.equal(cardIds(screen).includes("monthly-plan-plan-example"), false);
   assert.equal(cardIds(screen).includes("create-monthly-schedule"), false);
   assert.equal(screen.findAll("View").some((node) => node.props.testID === "next-participation"), false);
   assert.equal(screen.findAll("Text").some((node) => textContent(node) === "Olá, Ana."), false);
@@ -173,7 +264,7 @@ test("late detail response from a blurred visit cannot replace the current visit
   const { screen } = setup({ detail: async () => ++reads === 1 ? late.promise : { data: plan("current-plan", [occurrence("current-day")]), error: null } });
   await screen.flush(); screen.focus(false); await screen.flush(); screen.focus(true); await screen.flush();
   late.resolve({ data: plan("old-plan", [occurrence("old-day")]), error: null }); await screen.flush();
-  assert.ok(cardIds(screen).includes("occurrence-current-day"));
-  assert.equal(cardIds(screen).includes("occurrence-old-day"), false);
+  assert.ok(cardIds(screen).includes("monthly-plan-current-plan"));
+  assert.equal(cardIds(screen).includes("monthly-plan-old-plan"), false);
   screen.cleanup();
 });

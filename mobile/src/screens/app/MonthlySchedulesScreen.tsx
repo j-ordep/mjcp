@@ -13,6 +13,7 @@ import { Plus } from "lucide-react-native";
 import { Text } from "../../components/ui/text";
 import DefaultButton from "../../components/button/DefaultButton";
 import ScheduleDatePicker from "../../components/schedule/ScheduleDatePicker";
+import MonthlyPlanCard from "../../components/schedule/MonthlyPlanCard";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useColors } from "../../theme/useColors";
 import { getChurchDate } from "../../utils/monthlySchedule";
@@ -21,7 +22,6 @@ import {
   formatScheduleDate,
   formatScheduleMonth,
   getNextParticipation,
-  getOwnAssignment,
   participationLabel,
   type SchedulePeriod,
   type ScheduleView,
@@ -128,21 +128,23 @@ export default function MonthlySchedulesScreen() {
     }, [load, sessionRevision, userId]),
   );
 
-  const shown = filterMonthlyPlans(plans, {
+  const qualifiedPlans = filterMonthlyPlans(plans, {
     view,
     period,
     referenceDate: date,
     userId,
   });
-  const shownOccurrences = shown
-    .flatMap((plan) =>
-      plan.occurrences.map((occurrence) => ({ plan, occurrence })),
-    )
-    .sort((a, b) =>
-      `${a.occurrence.date}T${a.occurrence.time ?? "23:59"}`.localeCompare(
-        `${b.occurrence.date}T${b.occurrence.time ?? "23:59"}`,
-      ),
-    );
+  // Filters qualify a month; its card always describes the complete plan.
+  const qualifiedIds = new Set(qualifiedPlans.map((plan) => plan.id));
+  const shown = plans
+    .filter((plan) => qualifiedIds.has(plan.id))
+    .sort((a, b) => {
+      const order = a.reference_month.localeCompare(b.reference_month);
+      return (
+        (period === "past" ? -order : order) ||
+        a.ministry_name.localeCompare(b.ministry_name)
+      );
+    });
   const next = getNextParticipation(plans, userId);
   const draftsCount = plans.filter(
     (plan) => plan.status === "draft" && plan.can_manage,
@@ -193,10 +195,10 @@ export default function MonthlySchedulesScreen() {
               letterSpacing: -1.1,
             }}
           >
-            Servir começa{"\n"}com organização.
+            Suas escalas,{"\n"}um mês de cada vez.
           </Text>
           <Text className="text-base text-muted-foreground">
-            Sua equipe e seus próximos dias, aqui.
+            Abra um mês para ver todos os dias e sua equipe.
           </Text>
         </View>
 
@@ -318,7 +320,7 @@ export default function MonthlySchedulesScreen() {
                 Criar escala
               </Text>
               <Text style={{ color: colors.highlightForeground }}>
-                Organize os próximos dias
+                Novo mês ou mais dias
               </Text>
             </View>
             <View
@@ -537,77 +539,24 @@ export default function MonthlySchedulesScreen() {
                   <Text className="font-semibold">Continuar →</Text>
                 </Pressable>
               ))
-            : shownOccurrences.map(({ plan, occurrence }) => {
-                const own = getOwnAssignment(occurrence, userId);
-                const highlighted = own && own.status !== "confirmed";
-                return (
-                  <Pressable
-                    key={occurrence.id}
-                    testID={`occurrence-${occurrence.id}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Abrir ${occurrence.title || "escala"}, ${formatScheduleDate(occurrence.date)}, ${plan.ministry_name}`}
-                    onPress={() => openPlan(plan.id, occurrence.id)}
-                    className="rounded-2xl border border-border bg-card p-5 gap-3"
-                  >
-                    <View className="flex-row flex-wrap justify-between items-center gap-2">
-                      <Text className="text-xs text-muted-foreground uppercase font-semibold">
-                        {plan.ministry_name}
-                      </Text>
-                      <View
-                        style={{
-                          borderRadius: 20,
-                          paddingHorizontal: 10,
-                          paddingVertical: 5,
-                          backgroundColor: highlighted
-                            ? colors.highlight
-                            : colors.secondary,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: highlighted
-                              ? colors.highlightForeground
-                              : colors.secondaryForeground,
-                            fontSize: 11,
-                            fontWeight: "600",
-                          }}
-                        >
-                          {own
-                            ? participationLabel(
-                                own.status,
-                                own.pending_swap_id,
-                              )
-                            : "Publicada"}
-                        </Text>
-                      </View>
-                    </View>
-                    <Text className="text-xl font-bold">
-                      {occurrence.title || "Dia de servir"}
-                    </Text>
-                    <Text className="text-muted-foreground">
-                      {formatScheduleDate(occurrence.date)} ·{" "}
-                      {occurrence.time?.slice(0, 5) ?? "Horário a definir"}
-                    </Text>
-                    <View className="flex-row flex-wrap justify-between items-center gap-2 pt-2">
-                      <Text className="text-sm text-muted-foreground">
-                        {
-                          occurrence.assignments.filter(
-                            (assignment) =>
-                              !["declined", "swapped"].includes(
-                                assignment.status,
-                              ),
-                          ).length
-                        }{" "}
-                        integrantes
-                      </Text>
-                      <Text className="text-sm font-semibold">
-                        Ver equipe →
-                      </Text>
-                    </View>
-                  </Pressable>
-                );
-              })}
+            : shown.map((plan) => (
+                <MonthlyPlanCard
+                  key={plan.id}
+                  testID={`monthly-plan-${plan.id}`}
+                  plan={plan}
+                  userId={userId}
+                  onPress={() =>
+                    navigation.navigate("MonthlyOverview", { planId: plan.id })
+                  }
+                />
+              ))}
         </View>
+        {view !== "drafts" && shown.length ? (
+          <Text className="text-center text-sm text-muted-foreground">
+            Abra um mês para ver todos os dias.{"\n"}O dourado destaca a sua
+            participação.
+          </Text>
+        ) : null}
 
         <View className="flex-row gap-3">
           {[

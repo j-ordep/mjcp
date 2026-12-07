@@ -4,6 +4,8 @@ import {
   useIsFocused,
   useNavigation,
   usePreventRemove,
+  useRoute,
+  type RouteProp,
 } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useCallback, useRef, useState } from "react";
@@ -15,7 +17,13 @@ import ScheduleWizardHeader from "../../components/schedule/ScheduleWizardHeader
 import { SelectField } from "../../components/ui/select-field";
 import { Text } from "../../components/ui/text";
 import { getManageableMinistries } from "../../services/ministryService";
-import { saveMonthlyDraft } from "../../services/monthlyScheduleService";
+import {
+  getMonthlyPlanForMonth,
+  saveMonthlyDraft,
+  type MonthlyPlan,
+} from "../../services/monthlyScheduleService";
+import { toMonthlyOccurrenceInput } from "../../utils/monthlyScheduleDraft";
+import { formatScheduleMonth } from "../../utils/monthlySchedulePresentation";
 import { useAuthStore } from "../../stores/useAuthStore";
 import { useColors } from "../../theme/useColors";
 import type { Ministry } from "../../types/models";
@@ -28,11 +36,24 @@ export default function CreateScheduleScreen() {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile, session, sessionRevision } = useAuthStore();
+  const initial =
+    useRoute<RouteProp<RootStackParamList, "CreateSchedule">>().params;
   const today = getChurchDate();
-  const [month, setMonth] = useState(() => today.slice(0, 7));
+  const [month, setMonth] = useState(() => initial?.month || today.slice(0, 7));
   const [dates, setDates] = useState<string[]>([]);
   const [ministries, setMinistries] = useState<Ministry[]>([]);
-  const [ministryId, setMinistryId] = useState<string | null>(null);
+  const [ministryId, setMinistryId] = useState<string | null>(
+    initial?.ministryId ?? null,
+  );
+  const [existing, setExisting] = useState<MonthlyPlan | null>(null);
+  const [checkedContext, setCheckedContext] = useState<string | null>(null);
+  const [contextLoading, setContextLoading] = useState(false);
+  const [contextError, setContextError] = useState<string | null>(null);
+  const [contextAttempt, setContextAttempt] = useState(0);
+  const contextRequest = useRef(0);
+  const verifiedContextKey = useRef<string | null>(null);
+  const canCreateRef = useRef(false);
+  const selectedDatesRef = useRef<string[]>([]);
   const [loadedRevision, setLoadedRevision] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,8 +64,12 @@ export default function CreateScheduleScreen() {
   const active = useRef(false),
     requestRevision = useRef(0),
     saveLock = useRef(false);
-  const owner = useRef({ sessionRevision, ministryId: null as string | null });
+  const owner = useRef({
+    sessionRevision,
+    ministryId: initial?.ministryId ?? null,
+  });
   const saved = useRef<{ id: string; home: boolean } | null>(null);
+  const prepared = useRef<{ id: string; dates: string[] } | null>(null);
   const isAdmin = profile?.role === "admin";
   const current = () =>
     active.current &&
@@ -57,11 +82,34 @@ export default function CreateScheduleScreen() {
       else navigation.replace("MonthlyPlan", { planId: id });
     }, 0);
   }
+  function finishAdding(id: string, selected: string[]) {
+    prepared.current = { id, dates: selected };
+    setAllowLeave(true);
+    setTimeout(() => {
+      if (current())
+        navigation.replace("AddMonthlyDays", { planId: id, dates: selected });
+    }, 0);
+  }
+  function openExisting(plan: MonthlyPlan) {
+    const action = () => {
+      if (plan.status === "draft") finish(plan.id, false);
+      else {
+        setAllowLeave(true);
+        setTimeout(() => {
+          if (current())
+            navigation.popTo("MonthlyOverview", { planId: plan.id });
+        }, 0);
+      }
+    };
+    if (selectedDates.length) setDiscard(() => action);
+    else action();
+  }
   usePreventRemove(!allowLeave && (dates.length > 0 || saving), ({ data }) => {
     if (!saveLock.current)
       setDiscard(() => () => navigation.dispatch(data.action));
   });
   const load = useCallback(async () => {
+    canCreateRef.current = false;
     const request = ++requestRevision.current;
     const valid = () =>
       active.current &&
@@ -70,9 +118,14 @@ export default function CreateScheduleScreen() {
     if (owner.current.sessionRevision !== sessionRevision) {
       owner.current = { sessionRevision, ministryId: null };
       saved.current = null;
+      prepared.current = null;
       setDates([]);
       setMinistryId(null);
       setAllowLeave(false);
+    }
+    if (prepared.current) {
+      finishAdding(prepared.current.id, prepared.current.dates);
+      return;
     }
     if (saved.current) {
       finish(saved.current.id, saved.current.home);
@@ -130,24 +183,99 @@ export default function CreateScheduleScreen() {
       };
     }, [load]),
   );
+  const contextKey = `${ministryId}:${month}:${sessionRevision}`;
+  useFocusEffect(
+    useCallback(() => {
+      const request = ++contextRequest.current;
+      verifiedContextKey.current = null;
+      let visiting = true;
+      setCheckedContext(null);
+      setExisting(null);
+      setContextError(null);
+      if (!ministryId) {
+        setContextLoading(false);
+        return;
+      }
+      setContextLoading(true);
+      void getMonthlyPlanForMonth(ministryId, month)
+        .then((result) => {
+          if (
+            !visiting ||
+            request !== contextRequest.current ||
+            useAuthStore.getState().sessionRevision !== sessionRevision
+          )
+            return;
+          setExisting(result.data);
+          setContextError(result.error);
+          setContextLoading(false);
+          if (!result.error) {
+            verifiedContextKey.current = contextKey;
+            setCheckedContext(contextKey);
+          }
+        })
+        .catch(() => {
+          if (
+            visiting &&
+            request === contextRequest.current &&
+            useAuthStore.getState().sessionRevision === sessionRevision
+          ) {
+            setContextLoading(false);
+            setContextError(
+              "Não foi possível verificar a escala deste mês. Tente novamente.",
+            );
+          }
+        });
+      return () => {
+        visiting = false;
+      };
+    }, [ministryId, month, sessionRevision, contextAttempt]),
+  );
+  const planForMonth = checkedContext === contextKey ? existing : null;
+  const existingDates =
+    planForMonth?.occurrences.map((item) => item.date) ?? [];
   const selected = ministries.find((ministry) => ministry.id === ministryId);
+  const expiredDraft =
+    planForMonth?.status === "draft" &&
+    existingDates.some((date) => date < today);
   const selectedDates = dates
-    .filter((date) => date >= today && date.startsWith(month))
+    .filter(
+      (date) =>
+        date >= today &&
+        date.startsWith(month) &&
+        !existingDates.includes(date),
+    )
     .sort();
   const canCreate =
-    loadedRevision === sessionRevision && !loading && !!selected && !saving;
+    loadedRevision === sessionRevision &&
+    !loading &&
+    !!selected &&
+    !saving &&
+    checkedContext === contextKey &&
+    (!planForMonth || planForMonth.can_manage) &&
+    !expiredDraft;
+  canCreateRef.current = canCreate;
+  selectedDatesRef.current = selectedDates;
   function change(action: () => void) {
     if (saveLock.current) return;
-    if (dates.length) setChangeContext(() => action);
-    else action();
+    const apply = () => {
+      verifiedContextKey.current = null;
+      canCreateRef.current = false;
+      action();
+    };
+    if (dates.length) setChangeContext(() => apply);
+    else apply();
   }
   async function persist(home = false) {
     if (
       saveLock.current ||
       !current() ||
       !canCreate ||
+      !canCreateRef.current ||
+      verifiedContextKey.current !== contextKey ||
+      selectedDates.join(",") !== selectedDatesRef.current.join(",") ||
       !ministryId ||
-      !selectedDates.length
+      !selectedDates.length ||
+      prepared.current
     )
       return;
     if (saved.current) {
@@ -159,29 +287,46 @@ export default function CreateScheduleScreen() {
     setError(null);
     const visit = requestRevision.current;
     try {
+      if (planForMonth?.status === "published") {
+        if (!home) finishAdding(planForMonth.id, selectedDates);
+        return;
+      }
       const result = await saveMonthlyDraft({
-        planId: null,
+        planId: planForMonth?.id ?? null,
         ministryId,
         referenceMonth: `${month}-01`,
-        occurrences: selectedDates.map((date) => ({
-          date,
-          time: null,
-          title: null,
-          notes: null,
-          assignments: [],
-        })),
+        revision: planForMonth?.revision,
+        occurrences: [
+          ...(planForMonth?.occurrences.map(toMonthlyOccurrenceInput) ?? []),
+          ...selectedDates.map((date) => ({
+            date,
+            time: null,
+            title: null,
+            notes: null,
+            assignments: [],
+          })),
+        ],
       });
       if (useAuthStore.getState().sessionRevision !== sessionRevision) return;
       if (result.data?.id) saved.current = { id: result.data.id, home };
       if (!active.current || requestRevision.current !== visit) return;
-      if (result.error || !result.data?.id)
+      if (result.error || !result.data?.id) {
         setError(result.error || "Não foi possível salvar o rascunho.");
-      else finish(result.data.id, home);
+        setCheckedContext(null);
+        verifiedContextKey.current = null;
+        canCreateRef.current = false;
+        setContextError("Verifique a escala do mês antes de tentar novamente.");
+      } else finish(result.data.id, home);
     } catch {
-      if (current() && requestRevision.current === visit)
+      if (current() && requestRevision.current === visit) {
         setError(
           "Não foi possível conectar. Seus dias continuam selecionados.",
         );
+        setCheckedContext(null);
+        verifiedContextKey.current = null;
+        canCreateRef.current = false;
+        setContextError("Verifique a escala do mês antes de tentar novamente.");
+      }
     } finally {
       saveLock.current = false;
       if (current()) setSaving(false);
@@ -198,7 +343,11 @@ export default function CreateScheduleScreen() {
           title="Criar escala"
           step={0}
           onBack={() => navigation.goBack()}
-          onSave={() => void persist(true)}
+          onSave={
+            planForMonth?.status === "published"
+              ? undefined
+              : () => void persist(true)
+          }
           disabled={saving}
         />
         <ScrollView
@@ -207,10 +356,14 @@ export default function CreateScheduleScreen() {
         >
           <View className="gap-2">
             <Text className="text-3xl font-bold tracking-tight">
-              Quando vamos servir?
+              {planForMonth
+                ? "Mais dias para o mesmo mês."
+                : "Quando vamos servir?"}
             </Text>
             <Text className="text-base text-muted-foreground">
-              Selecione os dias da escala deste mês.
+              {planForMonth
+                ? "Escolha os novos dias. As equipes atuais serão mantidas."
+                : "Selecione os dias da escala deste mês."}
             </Text>
           </View>
           {loading ? (
@@ -264,25 +417,75 @@ export default function CreateScheduleScreen() {
                 />
               )}
               {selected ? (
-                <ScheduleDatePicker
-                  key={`${month}-${!!changeContext}`}
-                  month={month}
-                  dates={selectedDates}
-                  minimumDate={today}
-                  disabled={saving}
-                  onDatesChange={(next) => {
-                    if (!saveLock.current) {
-                      setDates(next);
-                      setError(null);
+                <>
+                  {contextLoading ? (
+                    <ActivityIndicator
+                      color={colors.foreground}
+                      accessibilityLabel="Verificando escala do mês"
+                    />
+                  ) : planForMonth ? (
+                    <View className="gap-2 rounded-2xl bg-ink p-4">
+                      <Text
+                        style={{
+                          color: colors.inkForeground,
+                          fontWeight: "700",
+                        }}
+                      >
+                        {formatScheduleMonth(planForMonth.reference_month)} já
+                        tem uma escala
+                      </Text>
+                      <Text style={{ color: colors.inkMuted }}>
+                        {existingDates.length} dias já incluídos. Selecione
+                        apenas os novos dias no calendário.
+                      </Text>
+                    </View>
+                  ) : null}
+                  <ScheduleDatePicker
+                    key={`${month}-${!!changeContext}`}
+                    month={month}
+                    dates={selectedDates}
+                    existingDates={existingDates}
+                    minimumDate={today}
+                    disabled={
+                      saving || contextLoading || checkedContext !== contextKey
                     }
-                  }}
-                  onMonthChange={(next) =>
-                    change(() => {
-                      setMonth(next);
-                      setDates([]);
-                    })
-                  }
-                />
+                    onDatesChange={(next) => {
+                      if (!saveLock.current) {
+                        setDates(next);
+                        setError(null);
+                      }
+                    }}
+                    onMonthChange={(next) =>
+                      change(() => {
+                        setMonth(next);
+                        setDates([]);
+                      })
+                    }
+                  />
+                  {planForMonth ? (
+                    <>
+                      <Text className="text-sm text-muted-foreground">
+                        Preto: dias já incluídos. Dourado: dias novos.
+                      </Text>
+                      {expiredDraft ? (
+                        <Text className="text-warning">
+                          Este rascunho contém dias encerrados. Abra a escala
+                          para revisar esses dias antes de acrescentar outros.
+                        </Text>
+                      ) : null}
+                      {!selectedDates.length || expiredDraft ? (
+                        <DefaultButton
+                          variant="outline"
+                          onPress={() => openExisting(planForMonth)}
+                        >
+                          {planForMonth.status === "published"
+                            ? "Ver escala do mês"
+                            : "Continuar escala existente"}
+                        </DefaultButton>
+                      ) : null}
+                    </>
+                  ) : null}
+                </>
               ) : null}
             </>
           ) : !loading && !error ? (
@@ -291,14 +494,25 @@ export default function CreateScheduleScreen() {
               um ministério.
             </Text>
           ) : null}
-          {error ? (
+          {error || contextError ? (
             <View className="gap-3">
               <Text accessibilityRole="alert" className="text-destructive">
-                {error}
+                {error || contextError}
               </Text>
               {!loadedRevision ? (
                 <DefaultButton variant="outline" onPress={() => void load()}>
                   Tentar novamente
+                </DefaultButton>
+              ) : null}
+              {contextError ? (
+                <DefaultButton
+                  variant="outline"
+                  onPress={() => {
+                    setError(null);
+                    setContextAttempt((value) => value + 1);
+                  }}
+                >
+                  Verificar mês novamente
                 </DefaultButton>
               ) : null}
             </View>
@@ -309,8 +523,9 @@ export default function CreateScheduleScreen() {
           className="gap-3 border-t border-border bg-card px-5 pt-4 pb-4"
         >
           <Text className="text-center text-xs text-muted-foreground">
-            Continuar guarda um rascunho privado. A equipe só será avisada na
-            publicação.
+            {planForMonth?.status === "published"
+              ? "Você vai montar e revisar somente os dias novos antes de publicá-los."
+              : "Continuar guarda um rascunho privado. A equipe só será avisada na publicação."}
           </Text>
           <DefaultButton
             variant="highlight"

@@ -12,6 +12,8 @@ export type MainTabParamList = {
 
 export type RootStackParamList = {
   MonthlyPlan: { planId: string; occurrenceId?: string };
+  MonthlyOverview: { planId: string };
+  AddMonthlyDays: { planId: string; dates: string[] };
   MonthlySwaps: undefined;
   SignIn: undefined;
   SignUp: undefined;
@@ -41,7 +43,7 @@ export type RootStackParamList = {
     initialData?: never;
   }
   | undefined;
-  CreateSchedule: undefined;
+  CreateSchedule: { ministryId?: string; month?: string } | undefined;
   EditSchedule: {
     scheduleId: string;
   };
