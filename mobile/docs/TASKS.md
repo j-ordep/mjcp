@@ -1,6 +1,6 @@
 # Backlog mobile
 
-Revisado em 2026-12-06. Apenas trabalho pendente; estado/arquitetura em
+Revisado em 2026-12-07. Apenas trabalho pendente; estado/arquitetura em
 [CONTEXT](CONTEXT.md), comandos e matriz básica de verificação no [README](../README.md).
 Detalhar arquivos/funções, conceito e verificação do recorte ao iniciá-lo; remover concluídos.
 Itens adiados ou para reavaliar não autorizam sua execução automática.
@@ -15,9 +15,11 @@ Itens adiados ou para reavaliar não autorizam sua execução automática.
 
 - [ ] Conferir o percurso Principal → Criar → Datas → Equipes → Revisão → Publicar no
   Expo Go e no Expo Web, incluindo retomada de rascunho, troca de dia, busca de pessoas,
-  cópia de equipe e avisos por data. Conferir identificação da área única sem seletor,
-  calendário com apenas o atalho de domingos e recuperação visível somente em erro,
-  com confirmação antes de descartar edições. Tipos, 439 testes e exports iOS/Android/web passaram
+  cópia de equipe e avisos por data. Conferir principal com cards mensais, visão completa do
+  mês/Com você, Criar reconhecendo mês existente, inclusão de quintas com revisão e preservação
+  dos domingos/equipes, rascunho privado de outro autor e retomada de rascunho envelhecido.
+  Conferir calendário/domingo e recuperação de erro/resposta perdida/duplicidade parcial,
+  com confirmação antes de descartar edições. Tipos, 464 testes e exports iOS/Android/web passaram
   localmente; isso não comprova interação visual/nativa. Comparar com a opção A aprovada,
   branco/preto/dourado `#E6AD24`, claro/escuro, teclado e fonte ampliada. iOS mantém a barra
   nativa e sua aparência do sistema; Android/web usam barra preta com destaque dourado.
@@ -28,7 +30,7 @@ Itens adiados ou para reavaliar não autorizam sua execução automática.
   liderança por vínculo, capabilities, histórico e reconciliação após falhas parciais.
 - [ ] Adaptar repertório ao vínculo por ocorrência, com ordem, cantor e tom da execução;
   preservar preferências/histórico e autorização por ministério.
-- [ ] Testar publicação, edição e aceite de troca em conexões realmente paralelas e a
+- [ ] Testar publicação, inclusão em lote de novos dias, edição e aceite de troca em conexões realmente paralelas e a
   virada do dia após espera pela trava. Cobertura sequencial não comprova esses cenários.
 - [ ] Testar reservas por dois pedidos paralelos, além da cobertura SQL de sobreposição,
   reativação e intervalos consecutivos. Garantir rollback/remoção de fixtures fictícias.

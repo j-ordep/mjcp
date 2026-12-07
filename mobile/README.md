@@ -78,26 +78,37 @@ preservando o trabalho até o descarte. A matriz de pendências fica em [TASKS](
 
 ## Percurso de escalas (opção A)
 
-A principal destaca a próxima participação própria e oferece Minhas, Ministérios e
-Rascunhos, filtros de período e atalhos para trocas/indisponibilidade. Criar aparece
-somente para quem gerencia ministérios.
+A principal destaca a próxima participação diária. Minhas/Ministérios exibem um card por
+mês/ministério, com contagens completas; filtros qualificam quais meses aparecem. O card
+abre todos os dias do mês, com destaque pessoal e filtro Com você. A próxima participação
+abre diretamente o dia. Rascunhos, filtros de período e atalhos continuam disponíveis.
 
 1. Em **Criar escala**, uma única área aparece como **Escala de Louvor** (com o nome
    real do ministério), sem seletor. Quem gerencia várias áreas escolhe o ministério.
    Marque os dias no calendário ou use **Selecionar todos os domingos**; outros dias e
-   exceções são ajustados tocando nas datas. **Montar equipes** salva um rascunho privado
-   e abre a etapa seguinte; a equipe ainda não é notificada.
-2. Em **Equipes**, monte um dia por vez, busque integrantes e suas funções habilitadas.
-   Copiar equipe pede confirmação; título, horário e observações são opcionais.
-3. **Ir para revisão/Revisar escala** salva as alterações antes de mostrar o resumo,
-   incluindo avisos por data. **Publicar escala** pede confirmação e usa a revisão atual.
-4. **Rascunho** no cabeçalho salva e sai. Retome pela aba Rascunhos. Publicadas abrem
-   no dia escolhido; **Editar equipe e detalhes** habilita edição explícita daquele dia.
+   exceções são ajustados tocando nas datas. A consulta identifica o planejamento existente;
+   datas já incluídas ficam pretas e intocáveis, e novas datas ficam douradas.
+2. Para mês novo ou rascunho próprio, **Montar equipes** salva o rascunho com os novos dias,
+   preservando equipes anteriores. Rascunho de outro autor permanece privado e informa que
+   o mês está ocupado. Rascunho com dias encerrados oferece retomada para revisar os dias antigos.
+3. Para mês publicado, **Montar equipes** abre preparação local somente dos dias novos.
+   Também é possível entrar por **Adicionar dias** na visão mensal ou no detalhe diário.
+   Voltar às datas preserva equipes dos dias mantidos. Sair pede confirmação de descarte.
+4. Monte um dia por vez, com busca de pessoas/funções e avisos por data. Copiar equipe pede
+   confirmação e, na inclusão publicada, afeta somente os dias novos. Detalhes são opcionais;
+   a revisão informa quando um dia ainda não tem equipe, sem criar regra de vagas obrigatórias.
+5. No rascunho, **Ir para revisão/Revisar escala** salva antes do resumo. Na inclusão publicada,
+   **Revisar novos dias** prepara a confirmação; **Publicar novos dias** inclui o lote de forma
+   atômica. Um conflito impede todo o lote e as equipes existentes são preservadas.
+6. **Rascunho** no cabeçalho salva e sai quando aplicável. Retome pela aba Rascunhos.
+   Publicadas abrem em leitura; **Editar equipe e detalhes** habilita edição daquele dia.
 
 Não há ação de recarregamento na tela normal. **Atualizar dados** aparece somente em
 caso de erro; se houver edições não salvas, pede confirmação antes de descartá-las.
+Criação e inclusão exigem conferir o mês antes de repetir uma escrita com falha. Se a
+releitura encontrar datas já incluídas, é possível abrir o mês ou revisar só as faltantes.
 
-Verificação local desta alteração: 439 testes, TypeScript e exports iOS/Android/web.
+Verificação local desta alteração: 464 testes, TypeScript e exports iOS/Android/web.
 A conferência visual e com dispositivo físico permanece pendente no TASKS.
 
 ## Banco e integração
@@ -122,6 +133,11 @@ As suítes SQL usam usuários fictícios e transação revertida:
 | --- | --- |
 | [rooms_and_music.sql](supabase/tests/rooms_and_music.sql) | Papéis, reservas próprias, sobreposição, cancelamento, intervalos consecutivos e catálogo. |
 | [monthly_schedules.sql](supabase/tests/monthly_schedules.sql) | Rascunhos, publicação, conflitos, histórico, confirmação, trocas, notificações e revisão de edição. |
+| [monthly_days.sql](supabase/tests/monthly_days.sql) | Consulta autorizada do mês, privacidade de outro rascunho, inclusão em lote, rollback integral, revisão e preservação de equipes/confirmações. |
+
+A migration `20261207035000_add_monthly_days_atomically` está aplicada no Supabase de
+desenvolvimento. A suíte `monthly_days.sql` passou em 2026-12-07 com rollback, incluindo
+preservação de IDs/equipes/confirmação, conflito no segundo dia e permissões das duas RPCs.
 
 Execute em ambiente de desenvolvimento como dono do banco; os scripts precisam criar
 usuários temporários do Auth. `npm test` não executa essas suítes. Testes sequenciais não

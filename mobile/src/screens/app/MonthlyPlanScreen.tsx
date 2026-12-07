@@ -42,7 +42,6 @@ import {
   saveMonthlyDraft,
   publishMonthlyPlan,
   saveMonthlyOccurrence,
-  addMonthlyOccurrence,
   participateMonthly,
   type MonthlyPlan,
   type MonthlyOccurrenceInput,
@@ -84,8 +83,6 @@ export default function MonthlyPlanScreen() {
   const [copyFrom, setCopyFrom] = useState<string | null>(null);
   const [discard, setDiscard] = useState<(() => void) | null>(null);
   const [allowLeave, setAllowLeave] = useState(false);
-  const [newDate, setNewDate] = useState("");
-  const [addDateOpen, setAddDateOpen] = useState(false);
   const [publishedNow, setPublishedNow] = useState(false);
   const active = useRef(false),
     lock = useRef(false),
@@ -848,12 +845,14 @@ export default function MonthlyPlanScreen() {
                     <DefaultButton
                       variant="outline"
                       disabled={busy || dirty}
-                      onPress={() => {
-                        setNewDate("");
-                        setAddDateOpen(true);
-                      }}
+                      onPress={() =>
+                        navigation.navigate("CreateSchedule", {
+                          ministryId: plan.ministry_id,
+                          month: plan.reference_month.slice(0, 7),
+                        })
+                      }
                     >
-                      Adicionar outro dia
+                      Adicionar dias
                     </DefaultButton>
                   ) : null}
                 </>
@@ -971,8 +970,7 @@ export default function MonthlyPlanScreen() {
           confirmationRevision !== null ||
           copyFrom !== null ||
           !!discard ||
-          swapDialog ||
-          addDateOpen
+          swapDialog
         }
         transparent
         animationType="fade"
@@ -982,7 +980,6 @@ export default function MonthlyPlanScreen() {
             setCopyFrom(null);
             setDiscard(null);
             setSwapDialog(false);
-            setAddDateOpen(false);
           }
         }}
       >
@@ -1157,72 +1154,6 @@ export default function MonthlyPlanScreen() {
                     variant="outline"
                     disabled={busy}
                     onPress={() => setSwapDialog(false)}
-                  >
-                    Cancelar
-                  </DefaultButton>
-                </>
-              ) : addDateOpen && plan ? (
-                <>
-                  <Text className="text-xl font-semibold">
-                    Adicionar outro dia
-                  </Text>
-                  <ScheduleDatePicker
-                    month={plan.reference_month.slice(0, 7)}
-                    dates={newDate ? [newDate] : []}
-                    single
-                    showSundayShortcut={false}
-                    disabled={busy}
-                    minimumDate={getChurchDate()}
-                    maximumDate={
-                      getMonthDays(plan.reference_month.slice(0, 7)).at(-1)
-                        ?.date
-                    }
-                    onDatesChange={([date]) => setNewDate(date)}
-                  />
-                  <DefaultButton
-                    variant="highlight"
-                    isLoading={busy}
-                    disabled={!newDate || dirty}
-                    onPress={() => {
-                      if (dirty || lock.current) return;
-                      if (
-                        plan.occurrences.some((item) => item.date === newDate)
-                      ) {
-                        setError("Este dia já faz parte da escala.");
-                        setAddDateOpen(false);
-                        return;
-                      }
-                      const value = {
-                        date: newDate,
-                        time: null,
-                        title: null,
-                        notes: null,
-                        assignments: [],
-                      };
-                      const invalid = validateMonthlyInputs(
-                        [value],
-                        plan.reference_month.slice(0, 7),
-                      );
-                      if (invalid) {
-                        setError(invalid);
-                        return;
-                      }
-                      void mutate(() =>
-                        addMonthlyOccurrence(planId, value, plan.revision),
-                      ).then((ok) => {
-                        if (ok) {
-                          setAddDateOpen(false);
-                          setNewDate("");
-                        }
-                      });
-                    }}
-                  >
-                    Adicionar dia
-                  </DefaultButton>
-                  <DefaultButton
-                    variant="outline"
-                    disabled={busy}
-                    onPress={() => setAddDateOpen(false)}
                   >
                     Cancelar
                   </DefaultButton>

@@ -13,22 +13,28 @@ integração HTTP está adiada e não é requisito para evoluir a interface atua
 | Fluxo | Implementação e limites |
 | --- | --- |
 | Acesso e navegação | Aguarda restaurar sessão; login sem sessão e Escalas após entrar. Logout retorna ao login. iOS usa abas nativas/SF Symbols; Android/web usam abas JavaScript. Equipe aparece para admin ou líder com vínculo confirmado. |
-| Escalas mensais | `MonthlySchedulesScreen`, `CreateScheduleScreen`, `MonthlyPlanScreen` e `MonthlySwapsScreen` usam `monthlyScheduleService.ts`. Criação já persiste rascunho privado e abre montagem; não é prévia descartável. Há cópia de equipes, publicação, edição por ocorrência, confirmação, trocas e histórico. |
+| Escalas mensais | `MonthlySchedulesScreen` agrupa cards por mês/ministério e abre `MonthlyOverviewScreen`; próxima participação abre o dia em `MonthlyPlanScreen`. `CreateScheduleScreen` reconhece o mês existente; `AddMonthlyDaysScreen` prepara novas datas de uma publicada. As telas e trocas usam `monthlyScheduleService.ts`. Há rascunho privado, cópia de equipes, publicação, edição por ocorrência, confirmação e histórico. |
 | Indisponibilidade e avisos | Dias bloqueados são pessoais; notificações são do destinatário, com assinatura Realtime e destinos mensais. |
 | Salas | Agenda e reservas independentes de eventos; criação/edição/cancelamento com propriedade e proteção de sobreposição no banco. |
 | Músicas | Catálogo com leitura autenticada e gestão por admin/líder; repertório por ocorrência, preferências de cantor e importação pendentes. |
 | Transição | Equipe/funções, edição de perfil e repertório ainda têm contratos antigos a adaptar. A leitura do próprio perfil usa a view de compatibilidade `profiles`. Telas/services de eventos e escalas antigas permanecem no repositório, fora da entrada mensal. |
 
-A opção A está implementada: principal com próxima participação própria, filtros,
-atalhos e rascunhos; criação em Datas → Equipes → Revisão, com branco predominante,
-preto nas áreas de apoio e dourado nas ações/seleções. Montar equipes guarda um rascunho
-privado e substitui a rota inicial; a montagem edita um dia por vez, busca integrantes e
-funções habilitadas, copia equipes com confirmação e recolhe detalhes opcionais.
-A criação identifica a área única sem seletor; várias áreas gerenciadas permitem escolha.
-As datas usam calendário e apenas o atalho de domingos, sem botões para outros dias da semana.
-O recarregamento manual fica restrito à recuperação de erro, com confirmação de descarte.
-Ir à revisão salva as alterações; os avisos por data permanecem visíveis antes de publicar.
-Escalas publicadas abrem em leitura e exigem ação explícita para editar o dia selecionado.
+A opção A reúne meses na principal e mostra dias completos no detalhe mensal, com filtro
+Com você e destaque pessoal. Branco predomina; preto apoia e dourado marca ações/seleções.
+Criar consulta o contexto autorizado do mês antes de gravar. Rascunho próprio recebe novos
+dias com revisão e equipes preservadas; mês publicado encaminha para preparação local de
+novas datas em Datas → Equipes → Revisão, sem alterar o mês antes da confirmação final.
+Um rascunho privado de outro autor só informa que o mês está ocupado. Rascunhos com dias
+encerrados precisam ser abertos e revisados antes de receber novas datas.
+O calendário mantém datas existentes intocáveis e oferece apenas o atalho de domingos.
+A montagem edita um dia por vez, busca pessoas/funções habilitadas, copia equipes somente
+entre os dias novos com confirmação e apresenta avisos do mês antes de publicar.
+`monthly_schedule_add_occurrences` inclui o lote em uma transação, reutilizando trava,
+revisão, autorização, conflitos e notificações do contrato por ocorrência. Uma falha desfaz
+todo o lote. Após erro de escrita, o cliente exige releitura antes de repetir; duplicidade
+parcial permite revisar dias faltantes e confirma saída quando há equipes locais pendentes.
+O recarregamento manual fica restrito à recuperação de erro. Escalas publicadas abrem em
+leitura e exigem ação explícita para editar o dia selecionado.
 Tipos, testes e exports locais passaram; validação visual no Expo Go/Expo Web permanece
 pendente em [TASKS](TASKS.md).
 

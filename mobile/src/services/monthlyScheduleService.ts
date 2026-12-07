@@ -42,6 +42,12 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<{ 
 }
 export const listMonthlyPlans = () => call<MonthlyPlanSummary[]>("monthly_schedule_list");
 export const getMonthlyPlan = (id: string) => call<MonthlyPlan>("monthly_schedule_detail", { p_plan_id: id });
+export async function getMonthlyPlanForMonth(ministryId: string, month: string) {
+  const result = await call<{ plan: MonthlyPlan | null }>("monthly_schedule_context", { p_ministry_id: ministryId, p_reference_month: `${month}-01` });
+  return { data: result.data?.plan ?? null, error: result.error };
+}
+export const addMonthlyOccurrences = (id: string, occurrences: MonthlyOccurrenceInput[], revision: string) =>
+  call<MonthlyPlan>("monthly_schedule_add_occurrences", { p_plan_id: id, p_occurrences: occurrences, p_expected_revision: revision });
 export const saveMonthlyDraft = (input: { planId: string | null; ministryId: string; referenceMonth: string; occurrences: MonthlyOccurrenceInput[]; revision?: string }) =>
   call<MonthlyPlan>("monthly_schedule_save_draft", { p_plan_id: input.planId, p_ministry_id: input.ministryId,
     p_reference_month: input.referenceMonth, p_occurrences: input.occurrences, p_expected_revision: input.revision ?? null });

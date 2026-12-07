@@ -26,7 +26,7 @@ export function mountScreen(filename: string, modules: Record<string, unknown>, 
       effects.push(() => { previous?.cleanup?.(); hooks[index].cleanup = callback(); });
     }
   };
-  const navigation = { navigate() {}, replace() {}, goBack() {}, dispatch() {}, canGoBack: () => true };
+  const navigation = { navigate() {}, replace() {}, popTo() {}, goBack() {}, dispatch() {}, canGoBack: () => true };
   const alerts: any[][] = [];
   const mocks: Record<string, any> = {
     useColors: { useColors: () => colors, useThemeMode: () => "light" },
